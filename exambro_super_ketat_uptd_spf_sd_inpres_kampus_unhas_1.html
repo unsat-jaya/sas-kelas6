@@ -1,0 +1,2521 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exambro Super Ketat — UPTD SPF SD Inpres Kampus Unhas 1 (Kelas 6)</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              DEFAULT: '#0f294a',
+              dark: '#091b33',
+              light: '#193b68'
+            },
+            royal: '#1d4ed8',
+            gold: '#d97706'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- QRCode.js, JsBarcode, & html5-qrcode -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* Prevent text selection during lockdown exam */
+    .exam-locked-select {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+
+    /* Diagonal Watermark Layer */
+    .watermark-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      opacity: 0.09;
+    }
+    .watermark-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: rotate(-28deg);
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #0f294a;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* Blur effect when violation modal is active */
+    .exam-blurred {
+      filter: blur(12px);
+      pointer-events: none;
+    }
+
+    /* Print Styles for Score Card & QR Poster */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #printArea, #printArea * {
+        visibility: visible !important;
+      }
+      #printArea {
+        position: fixed !important;
+        inset: 0 !important;
+        background: white !important;
+        padding: 24px !important;
+        z-index: 9999 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[120] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
+
+  <!-- ==================== CUSTOM MODAL (NO ALERT/CONFIRM) ==================== -->
+  <div id="customDialog" class="hidden fixed inset-0 z-[110] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200 animate-fade-in">
+      <div id="dialogHeader" class="px-5 py-4 bg-navy text-white flex items-center gap-3">
+        <i id="dialogIcon" class="fa-solid fa-circle-info text-amber-400 text-lg"></i>
+        <h3 id="dialogTitle" class="font-bold text-base">Informasi</h3>
+      </div>
+      <div class="p-5">
+        <p id="dialogMessage" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+        <div id="dialogInputWrap" class="hidden mt-4">
+          <label id="dialogInputLabel" class="block text-xs font-semibold text-slate-600 mb-1">Masukkan PIN</label>
+          <input id="dialogInput" type="password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-royal focus:border-royal outline-none text-sm font-mono tracking-widest" placeholder="••••••" />
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button id="dialogCancelBtn" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200 transition">Batal</button>
+        <button id="dialogOkBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-royal text-white hover:bg-blue-700 transition">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== OFFICIAL SCHOOL HEADER ==================== -->
+  <header id="mainHeader" class="bg-navy text-white shadow-lg border-b-4 border-amber-500 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- School Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-white p-1 border-2 border-amber-400/80 flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
+          <img id="hdrSchoolLogo" src="" alt="Logo Sekolah" class="w-full h-full object-contain" />
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="hdrSchoolName" class="font-extrabold text-sm sm:text-base md:text-lg tracking-tight leading-tight truncate">
+              UPTD SPF SD INPRES KAMPUS UNHAS 1
+            </h1>
+            <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-full bg-red-600 text-white tracking-wider shrink-0">
+              Resmi
+            </span>
+          </div>
+          <p id="hdrSubtitle" class="text-xs sm:text-sm text-blue-200 font-medium truncate">
+            Ujian Semester Ganjil • Khusus Kelas 6 SD
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Status & Teacher Panel Button -->
+      <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+        <!-- Live WITA Clock -->
+        <div class="hidden md:flex flex-col items-end text-right bg-navy-dark/70 px-3 py-1.5 rounded-xl border border-white/10">
+          <span id="liveClock" class="text-sm font-bold font-mono text-amber-300 leading-none">00:00:00 WITA</span>
+          <span id="liveDate" class="text-[11px] text-blue-200 mt-0.5">Memuat tanggal...</span>
+        </div>
+
+        <!-- Device Security Status -->
+        <div id="deviceStatusBadge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Siap Ujian</span>
+        </div>
+
+        <!-- Teacher Panel Button -->
+        <button onclick="openTeacherLogin()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs sm:text-sm font-semibold transition active:scale-95">
+          <i class="fa-solid fa-user-shield text-amber-400"></i>
+          <span>Panel Guru</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT (STUDENT ENTRY) ==================== -->
+  <main id="studentHomeView" class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- Auto-Loaded URL Banner (Hidden by default) -->
+    <div id="autoLoadBanner" class="hidden bg-emerald-50 border-2 border-emerald-500 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-link text-lg"></i>
+        </div>
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Tautan Ujian Guru Terdeteksi</p>
+          <p id="autoLoadText" class="text-sm font-bold text-slate-800">Ujian otomatis dimuat. Silakan isi Nama & Kelas lalu mulai ujian.</p>
+        </div>
+      </div>
+      <button onclick="clearAutoLoad()" class="text-xs font-semibold text-emerald-700 hover:underline shrink-0">
+        Ganti Ujian Lain
+      </button>
+    </div>
+
+    <!-- School Announcement Banner -->
+    <div class="bg-gradient-to-r from-navy via-navy-light to-royal text-white rounded-2xl p-4 sm:p-5 shadow-md flex items-start gap-3.5">
+      <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center shrink-0 mt-0.5">
+        <i class="fa-solid fa-bullhorn text-amber-300 text-lg"></i>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2 flex-wrap mb-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Pengumuman Ujian Kelas 6</span>
+          <span id="badgeAcademicYear" class="text-[11px] bg-white/15 px-2 py-0.5 rounded-full font-semibold">TA 2026/2027</span>
+        </div>
+        <p id="announcementText" class="text-sm text-blue-50 leading-relaxed">
+          Selamat mengerjakan Ujian Semester Ganjil Kelas 6. Kerjakan dengan jujur, teliti, dan dilarang berpindah aplikasi!
+        </p>
+      </div>
+    </div>
+
+    <!-- Grid: Student Identity (Left) + Exam Access Methods (Right) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- LEFT COLUMN: Student Identity Form (No Account Login) -->
+      <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
+            <div class="w-9 h-9 rounded-xl bg-blue-100 text-royal flex items-center justify-center font-bold">
+              <i class="fa-solid fa-id-card"></i>
+            </div>
+            <div>
+              <h2 class="font-bold text-base text-slate-900">1. Identitas Peserta Didik</h2>
+              <p class="text-xs text-slate-500">Tanpa akun & tanpa password — cukup isi nama</p>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="studentName" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                Nama Lengkap Siswa <span class="text-red-500">*</span>
+              </label>
+              <div class="relative">
+                <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input id="studentName" type="text" placeholder="Contoh: Andi Muhammad Alif"
+                  class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-royal focus:border-royal outline-none text-sm font-medium transition" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="studentClass" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                  Kelas (Khusus Kelas 6) <span class="text-red-500">*</span>
+                </label>
+                <div class="relative">
+                  <i class="fa-solid fa-chalkboard-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                  <select id="studentClass"
+                    class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-royal focus:border-royal outline-none text-sm font-semibold bg-white transition">
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="studentNisn" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                  No. Absen / NISN <span class="text-slate-400 font-normal">(Opsional)</span>
+                </label>
+                <input id="studentNisn" type="text" placeholder="Contoh: 05"
+                  class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-royal focus:border-royal outline-none text-sm font-medium transition" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected Exam Summary Card -->
+          <div id="selectedExamBox" class="mt-5 p-4 rounded-xl bg-slate-50 border-2 border-dashed border-slate-300">
+            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Ujian Terpilih:</p>
+            <div id="selectedExamContent" class="text-sm text-slate-500 italic">
+              Belum ada ujian dipilih. Silakan Scan QR, masukkan URL/Kode, atau pilih di sebelah kanan.
+            </div>
+          </div>
+        </div>
+
+        <!-- Start Exam CTA -->
+        <div class="mt-6 pt-4 border-t border-slate-100">
+          <button id="btnStartExam" onclick="startExamFlow()"
+            class="w-full py-3.5 px-5 rounded-xl bg-royal hover:bg-blue-700 text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2.5 transition active:scale-[0.99]">
+            <i class="fa-solid fa-lock"></i>
+            <span>Mulai Ujian Super Ketat</span>
+          </button>
+          <p class="text-[11px] text-slate-500 text-center mt-2.5">
+            <i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i>
+            Mode Layar Penuh & Anti-Pindah Tab akan aktif otomatis.
+          </p>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: 3 Ways to Enter Exam -->
+      <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
+            <i class="fa-solid fa-qrcode"></i>
+          </div>
+          <div>
+            <h2 class="font-bold text-base text-slate-900">2. Pilih Cara Masuk Ujian</h2>
+            <p class="text-xs text-slate-500">Scan QR/Barcode, tempel URL dari guru, atau pilih daftar ujian</p>
+          </div>
+        </div>
+
+        <!-- Method Tabs -->
+        <div class="grid grid-cols-3 gap-2 p-1 bg-slate-100 rounded-xl mb-5">
+          <button onclick="switchEntryTab('list')" id="tabBtnList"
+            class="entry-tab-btn py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-white text-navy shadow-sm">
+            <i class="fa-solid fa-list-check"></i>
+            <span>Daftar Ujian</span>
+          </button>
+          <button onclick="switchEntryTab('qr')" id="tabBtnQr"
+            class="entry-tab-btn py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-navy">
+            <i class="fa-solid fa-camera"></i>
+            <span>Scan QR/Barcode</span>
+          </button>
+          <button onclick="switchEntryTab('url')" id="tabBtnUrl"
+            class="entry-tab-btn py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-navy">
+            <i class="fa-solid fa-link"></i>
+            <span>URL / Kode</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: Exam List -->
+        <div id="entryTabList" class="space-y-3">
+          <div id="activeExamsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <div id="hiddenExamListNotice" class="hidden p-6 text-center rounded-xl bg-amber-50 border border-amber-200">
+            <i class="fa-solid fa-lock text-amber-600 text-2xl mb-2"></i>
+            <p class="font-bold text-sm text-amber-900">Daftar Ujian Disembunyikan oleh Guru</p>
+            <p class="text-xs text-amber-700 mt-1">Silakan gunakan tab <strong>Scan QR/Barcode</strong> atau <strong>URL / Kode</strong> yang dibagikan guru pengawas.</p>
+          </div>
+        </div>
+
+        <!-- TAB 2: QR / Barcode Scanner -->
+        <div id="entryTabQr" class="hidden space-y-4">
+          <div class="bg-slate-900 rounded-2xl overflow-hidden relative min-h-[240px] flex flex-col items-center justify-center text-white p-4">
+            <div id="qrReader" class="w-full max-w-sm rounded-xl overflow-hidden"></div>
+            <div id="qrPlaceholder" class="text-center py-6">
+              <i class="fa-solid fa-qrcode text-4xl text-slate-500 mb-3"></i>
+              <p class="text-sm font-semibold text-slate-300">Kamera Pemindai Belum Aktif</p>
+              <p class="text-xs text-slate-400 mt-1">Klik tombol di bawah untuk memindai QR Code atau Barcode dari Guru.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5">
+            <button id="btnStartCamera" onclick="startQrScanner()"
+              class="flex-1 py-2.5 px-4 rounded-xl bg-navy hover:bg-navy-light text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-camera"></i>
+              <span>Buka Kamera Scan</span>
+            </button>
+            <button id="btnStopCamera" onclick="stopQrScanner()"
+              class="hidden py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-stop"></i>
+              <span>Matikan Kamera</span>
+            </button>
+            <label class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition border border-slate-300">
+              <i class="fa-solid fa-image"></i>
+              <span>Upload Gambar QR</span>
+              <input id="qrFileInput" type="file" accept="image/*" class="hidden" onchange="scanQrFromFile(this)" />
+            </label>
+          </div>
+          <div id="qrFileReaderHidden" class="hidden"></div>
+        </div>
+
+        <!-- TAB 3: URL or Exam Code -->
+        <div id="entryTabUrl" class="hidden space-y-4">
+          <div class="p-4 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 space-y-1">
+            <p class="font-bold"><i class="fa-solid fa-circle-info mr-1"></i> Format yang Didukung:</p>
+            <ul class="list-disc pl-5 space-y-0.5 text-blue-800">
+              <li><strong>URL Ujian Guru</strong> (contoh: <code>https://...?exam=eyJ...</code>)</li>
+              <li><strong>Link Google Form langsung</strong> (contoh: <code>https://docs.google.com/forms/d/e/...</code>)</li>
+              <li><strong>Kode Ujian Singkat</strong> (contoh: <code>SIMULASI-K6</code>, <code>MTK-K6</code>)</li>
+            </ul>
+          </div>
+
+          <div>
+            <label for="manualUrlInput" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+              Tempel URL Ujian / Google Form / Kode Ujian
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="manualUrlInput" type="text" placeholder="Tempel link atau ketik kode ujian..."
+                class="flex-1 px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-royal focus:border-royal outline-none text-sm" />
+              <button onclick="processManualEntry()"
+                class="px-5 py-3 rounded-xl bg-royal hover:bg-blue-700 text-white font-bold text-sm transition shrink-0">
+                <i class="fa-solid fa-check mr-1.5"></i>Muat Ujian
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Security Rules Summary Footer Card -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">
+        <i class="fa-solid fa-shield-virus text-red-600"></i> Tata Tertib Ujian Super Ketat
+      </h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs text-slate-700">
+        <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50">
+          <i class="fa-solid fa-expand text-royal mt-0.5"></i>
+          <span>Wajib <strong>Layar Penuh</strong> selama ujian berlangsung.</span>
+        </div>
+        <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50">
+          <i class="fa-solid fa-triangle-exclamation text-red-600 mt-0.5"></i>
+          <span>Dilarang pindah tab, split-screen, atau keluar aplikasi.</span>
+        </div>
+        <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50">
+          <i class="fa-solid fa-volume-high text-amber-600 mt-0.5"></i>
+          <span>Alarm berbunyi & layar <strong>terkunci otomatis</strong> jika melanggar.</span>
+        </div>
+        <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50">
+          <i class="fa-solid fa-award text-emerald-600 mt-0.5"></i>
+          <span>Nilai langsung tampil setelah menekan tombol <strong>Kirim</strong>.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== LOCKDOWN EXAM OVERLAY ==================== -->
+  <div id="examLockdownOverlay" class="hidden fixed inset-0 z-50 bg-slate-100 flex flex-col exam-locked-select">
+
+    <!-- Dynamic Anti-Screenshot Watermark -->
+    <div id="examWatermark" class="watermark-grid hidden"></div>
+
+    <!-- Sticky Proctor Top Bar -->
+    <div class="bg-navy text-white px-3 sm:px-5 py-2.5 shadow-md flex flex-wrap items-center justify-between gap-2 z-40 border-b-2 border-amber-500">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-white p-0.5 flex items-center justify-center shrink-0 overflow-hidden border border-amber-400/60">
+          <img id="exBarSchoolLogo" src="" alt="Logo" class="w-full h-full object-contain" />
+        </div>
+        <div class="min-w-0">
+          <p id="exBarStudent" class="text-xs sm:text-sm font-bold truncate leading-tight">Nama Siswa (6A)</p>
+          <p id="exBarSubject" class="text-[11px] text-blue-200 truncate">Mata Pelajaran</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+        <!-- Online/Offline Indicator -->
+        <span id="exOnlineStatus" class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Online
+        </span>
+
+        <!-- Violation Counter -->
+        <div id="exViolationBadge" class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/20 text-xs font-bold flex items-center gap-1.5">
+          <i class="fa-solid fa-shield-halved text-amber-300"></i>
+          <span>Pelanggaran: <span id="exViolationCount">0</span>/<span id="exViolationMax">3</span></span>
+        </div>
+
+        <!-- Countdown Timer -->
+        <div id="exTimerBox" class="px-3 py-1 rounded-lg bg-navy-dark border border-amber-400/40 font-mono text-sm font-extrabold text-amber-300 flex items-center gap-1.5">
+          <i class="fa-regular fa-clock text-xs"></i>
+          <span id="exTimerDisplay">60:00</span>
+        </div>
+
+        <!-- Finish Exam Button -->
+        <button onclick="requestFinishExam()"
+          class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shadow">
+          <i class="fa-solid fa-flag-checkered"></i>
+          <span class="hidden sm:inline">Selesai Ujian</span>
+          <span class="sm:hidden">Selesai</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Exam Content Wrapper (Blurred on Violation) -->
+    <div id="examContentWrapper" class="flex-1 flex flex-col overflow-hidden relative">
+
+      <!-- MODE A: Google Form Iframe Container -->
+      <div id="gformContainer" class="hidden flex-1 flex flex-col h-full">
+        <div class="bg-blue-50 border-b border-blue-200 px-4 py-2 text-xs text-blue-900 flex flex-wrap items-center justify-between gap-2">
+          <span>
+            <i class="fa-solid fa-circle-info text-royal mr-1"></i>
+            Kerjakan soal di bawah ini, tekan <strong>Kirim (Submit)</strong>, lalu klik <strong>Lihat Skor</strong> untuk melihat nilai Anda sebelum menekan tombol <strong>Selesai Ujian</strong>.
+          </span>
+          <button onclick="reloadGformFrame()" class="text-royal font-bold hover:underline shrink-0">
+            <i class="fa-solid fa-rotate-right mr-1"></i>Muat Ulang Form
+          </button>
+        </div>
+        <iframe id="gformIframe" src="about:blank" class="w-full flex-1 border-0 bg-white" allowfullscreen></iframe>
+      </div>
+
+      <!-- MODE B: Native Quiz Container -->
+      <div id="nativeQuizContainer" class="hidden flex-1 overflow-y-auto p-4 sm:p-6">
+        <div class="max-w-3xl mx-auto space-y-5">
+          <!-- Question Navigator Pills -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Navigasi Nomor Soal</span>
+              <span id="nativeProgressText" class="text-xs font-bold text-royal">0/5 Terjawab</span>
+            </div>
+            <div id="nativeNavPills" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Active Question Card -->
+          <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+              <span id="nativeQuestionNumber" class="px-3 py-1 rounded-full bg-navy text-white text-xs font-bold">Soal 1</span>
+              <span class="text-xs text-slate-400 font-medium">Pilihan Ganda • Kelas 6 SD</span>
+            </div>
+            <p id="nativeQuestionText" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed mb-6"></p>
+
+            <!-- Options A-D -->
+            <div id="nativeOptionsList" class="space-y-3"></div>
+
+            <!-- Prev / Next Controls -->
+            <div class="mt-7 pt-5 border-t border-slate-100 flex items-center justify-between gap-3">
+              <button id="btnNativePrev" onclick="navigateNativeQuestion(-1)"
+                class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition disabled:opacity-40">
+                <i class="fa-solid fa-arrow-left mr-1.5"></i>Sebelumnya
+              </button>
+              <button id="btnNativeNext" onclick="navigateNativeQuestion(1)"
+                class="px-5 py-2.5 rounded-xl bg-royal hover:bg-blue-700 text-white font-bold text-sm transition">
+                Selanjutnya<i class="fa-solid fa-arrow-right ml-1.5"></i>
+              </button>
+              <button id="btnNativeSubmit" onclick="requestFinishExam()"
+                class="hidden px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shadow">
+                <i class="fa-solid fa-paper-plane mr-1.5"></i>Kirim & Lihat Nilai
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIOLATION WARNING OVERLAY (Temporary Warning) -->
+    <div id="violationWarningModal" class="hidden fixed inset-0 z-[70] bg-red-900/85 backdrop-blur-md flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 text-center shadow-2xl border-4 border-red-600">
+        <div class="w-16 h-16 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4 animate-bounce">
+          <i class="fa-solid fa-triangle-exclamation text-3xl"></i>
+        </div>
+        <h3 class="text-xl font-extrabold text-red-700">PERINGATAN PELANGGARAN!</h3>
+        <p id="violationReasonText" class="text-sm text-slate-700 mt-2 font-medium"></p>
+        <div class="my-4 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 space-y-1">
+          <p class="font-bold">Pelanggaran ke-<span id="warnViolNum">1</span> dari maksimal <span id="warnViolMax">3</span></p>
+          <p id="warnViolTime" class="font-mono text-[11px]"></p>
+        </div>
+        <p class="text-xs text-slate-500 mb-5">
+          Dilarang keluar layar penuh, berpindah tab, atau membuka aplikasi lain. Jika mencapai batas, ujian akan <strong>TERKUNCI TOTAL</strong>.
+        </p>
+        <button onclick="dismissViolationWarning()"
+          class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition shadow-lg">
+          Saya Mengerti & Kembali ke Ujian
+        </button>
+      </div>
+    </div>
+
+    <!-- AUTO-LOCK SCREEN (When Violations >= Max) -->
+    <div id="autoLockModal" class="hidden fixed inset-0 z-[80] bg-slate-950/95 backdrop-blur-lg flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 text-center shadow-2xl border-4 border-red-600">
+        <div class="w-20 h-20 rounded-full bg-red-600 text-white flex items-center justify-center mx-auto mb-4 shadow-lg shadow-red-600/40">
+          <i class="fa-solid fa-lock text-3xl"></i>
+        </div>
+        <h3 class="text-2xl font-extrabold text-red-700">UJIAN TERKUNCI TOTAL!</h3>
+        <p class="text-sm text-slate-700 mt-2">
+          Anda telah melampaui batas maksimal pelanggaran keamanan ujian. Panggil <strong>Guru Pengawas</strong> untuk membuka kunci.
+        </p>
+        <div class="mt-4 p-3 rounded-xl bg-slate-100 text-left text-xs text-slate-700 max-h-28 overflow-y-auto" id="lockViolationLog"></div>
+
+        <div class="mt-5 text-left">
+          <label class="block text-xs font-bold text-slate-700 mb-1">PIN Guru Pengawas</label>
+          <input id="proctorUnlockPin" type="password" placeholder="Masukkan PIN Pengawas"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-red-500 outline-none text-sm font-mono tracking-widest" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 mt-4">
+          <button onclick="proctorUnlockContinue()"
+            class="py-2.5 px-3 rounded-xl bg-royal hover:bg-blue-700 text-white font-bold text-xs sm:text-sm transition">
+            <i class="fa-solid fa-unlock mr-1"></i>Buka Kunci
+          </button>
+          <button onclick="proctorForceFinish()"
+            class="py-2.5 px-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs sm:text-sm transition">
+            <i class="fa-solid fa-ban mr-1"></i>Akhiri Ujian
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== OFFICIAL RESULT / SCORE CARD MODAL ==================== -->
+  <div id="resultModal" class="hidden fixed inset-0 z-[90] bg-slate-900/75 backdrop-blur-sm overflow-y-auto p-4 flex items-center justify-center">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden border border-slate-200 my-auto">
+      <div id="printArea" class="p-6">
+        <!-- Official Header -->
+        <div class="text-center border-b-2 border-navy pb-4 mb-5 flex flex-col items-center">
+          <img id="resSchoolLogo" src="" alt="Logo Sekolah" class="w-16 h-16 object-contain mb-2" />
+          <p class="text-[11px] font-bold uppercase tracking-widest text-royal">Kartu Bukti Hasil Ujian</p>
+          <h2 id="resSchoolName" class="text-base sm:text-lg font-extrabold text-navy mt-0.5">UPTD SPF SD INPRES KAMPUS UNHAS 1</h2>
+          <p id="resExamMeta" class="text-xs text-slate-500">Ujian Semester Ganjil • Khusus Kelas 6 SD</p>
+        </div>
+
+        <!-- Score Circle (for Native Quiz) or Submitted Badge (for Google Form) -->
+        <div id="resScoreSection" class="text-center mb-5">
+          <div id="resScoreCircle" class="w-28 h-28 rounded-full mx-auto flex flex-col items-center justify-center border-8 border-emerald-500 bg-emerald-50 text-emerald-700 shadow-inner">
+            <span class="text-[10px] font-bold uppercase">Nilai Akhir</span>
+            <span id="resScoreValue" class="text-4xl font-extrabold leading-none mt-0.5">100</span>
+          </div>
+          <div class="mt-3 flex items-center justify-center gap-2 flex-wrap">
+            <span id="resGradeBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-navy text-white">Predikat: A</span>
+            <span id="resStatusBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">TUNTAS (KKM 75)</span>
+          </div>
+        </div>
+
+        <!-- Student Details Table -->
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-xs sm:text-sm">
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">Nama Siswa</span>
+            <span id="resStudentName" class="font-bold text-slate-900 text-right">-</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">Kelas / Absen</span>
+            <span id="resStudentClass" class="font-bold text-slate-900 text-right">-</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">Mata Pelajaran</span>
+            <span id="resSubject" class="font-bold text-slate-900 text-right">-</span>
+          </div>
+          <div id="resDetailStats" class="flex justify-between gap-2">
+            <span class="text-slate-500">Benar / Salah</span>
+            <span id="resCorrectWrong" class="font-bold text-slate-900 text-right">-</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">Catatan Pelanggaran</span>
+            <span id="resViolations" class="font-bold text-right">-</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">Waktu Selesai</span>
+            <span id="resTimestamp" class="font-mono text-xs font-semibold text-slate-700 text-right">-</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap gap-2.5 justify-end no-print">
+        <button onclick="window.print()"
+          class="px-4 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white font-bold text-xs sm:text-sm flex items-center gap-2 transition">
+          <i class="fa-solid fa-print"></i>Cetak / Simpan Bukti Nilai
+        </button>
+        <button onclick="closeResultModal()"
+          class="px-5 py-2.5 rounded-xl bg-royal hover:bg-blue-700 text-white font-bold text-xs sm:text-sm transition">
+          Kembali ke Beranda
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TEACHER / ADMIN PANEL MODAL ==================== -->
+  <div id="teacherPanelModal" class="hidden fixed inset-0 z-[85] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden border border-slate-200">
+      <!-- Panel Header -->
+      <div class="bg-navy text-white px-5 py-4 flex items-center justify-between gap-3 shrink-0 border-b-2 border-amber-500">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 shadow overflow-hidden border border-amber-400">
+            <img id="teacherPanelLogo" src="" alt="Logo Sekolah" class="w-full h-full object-contain" />
+          </div>
+          <div class="min-w-0">
+            <h2 class="font-extrabold text-sm sm:text-base truncate">Panel Guru — <span id="teacherPanelSchoolName">UPTD SPF SD INPRES KAMPUS UNHAS 1</span></h2>
+            <p class="text-xs text-blue-200 truncate">Kelola logo sekolah, link Google Form, QR Code, keamanan, & panduan SOP</p>
+          </div>
+        </div>
+        <button onclick="closeTeacherPanel()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition shrink-0">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Panel Navigation Tabs -->
+      <div class="bg-slate-100 border-b border-slate-200 px-4 py-2 flex gap-1.5 overflow-x-auto shrink-0">
+        <button onclick="switchTeacherTab('school')" id="tTabBtnSchool" class="t-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-navy shadow-sm">
+          <i class="fa-solid fa-school mr-1.5"></i>Identitas & Logo
+        </button>
+        <button onclick="switchTeacherTab('exams')" id="tTabBtnExams" class="t-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-slate-600 hover:text-navy">
+          <i class="fa-solid fa-file-pen mr-1.5"></i>Kelola Ujian & GForm
+        </button>
+        <button onclick="switchTeacherTab('qr')" id="tTabBtnQr" class="t-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-slate-600 hover:text-navy">
+          <i class="fa-solid fa-qrcode mr-1.5"></i>QR, Barcode & URL
+        </button>
+        <button onclick="switchTeacherTab('security')" id="tTabBtnSecurity" class="t-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-slate-600 hover:text-navy">
+          <i class="fa-solid fa-shield-halved mr-1.5"></i>Keamanan Ketat
+        </button>
+        <button onclick="switchTeacherTab('logs')" id="tTabBtnLogs" class="t-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-slate-600 hover:text-navy">
+          <i class="fa-solid fa-chart-column mr-1.5"></i>Nilai & Backup
+        </button>
+        <button onclick="switchTeacherTab('sop')" id="tTabBtnSop" class="t-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-slate-600 hover:text-navy">
+          <i class="fa-solid fa-book-open mr-1.5"></i>Panduan SOP
+        </button>
+      </div>
+
+      <!-- Panel Body -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-6">
+
+        <!-- TAB 1: SCHOOL & LOGO SETTINGS -->
+        <div id="tTabSchool" class="space-y-5">
+          <!-- Logo Sekolah Upload & Live Preview Card -->
+          <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 flex flex-col sm:flex-row items-center gap-4">
+            <div class="w-24 h-24 rounded-2xl bg-white border-2 border-navy/20 p-2 flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
+              <img id="cfgLogoPreview" src="" alt="Preview Logo Sekolah" class="w-full h-full object-contain" />
+            </div>
+            <div class="flex-1 text-center sm:text-left space-y-2">
+              <div>
+                <h3 class="font-extrabold text-sm text-navy">Logo Resmi Sekolah</h3>
+                <p class="text-xs text-slate-600">Tampil otomatis di Panel Guru, Portal Murid, Header Ujian, Kartu Bukti Nilai, dan Kartu Cetak QR Code. (Format PNG/JPG/SVG/WEBP)</p>
+              </div>
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <label class="px-4 py-2 rounded-xl bg-royal hover:bg-blue-700 text-white font-bold text-xs cursor-pointer transition inline-flex items-center gap-1.5 shadow-sm">
+                  <i class="fa-solid fa-upload"></i>Upload Logo Baru
+                  <input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="hidden" onchange="handleLogoUpload(this)" />
+                </label>
+                <button type="button" onclick="resetSchoolLogo()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs transition inline-flex items-center gap-1.5">
+                  <i class="fa-solid fa-rotate-left"></i>Reset Logo Bawaan
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nama Sekolah / Instansi</label>
+              <input id="cfgSchoolName" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Judul Ujian</label>
+              <input id="cfgExamTitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tahun Ajaran</label>
+              <input id="cfgAcademicYear" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Daftar Rombel Kelas 6 (pisahkan dengan koma)</label>
+              <input id="cfgClasses" type="text" placeholder="6A, 6B, 6C" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nilai KKM Ketuntasan (0-100)</label>
+              <input id="cfgKkm" type="number" min="0" max="100" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">PIN Panel Guru</label>
+                <input id="cfgTeacherPin" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">PIN Pengawas (Buka Kunci)</label>
+                <input id="cfgProctorPin" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" />
+              </div>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Pesan Pengumuman untuk Siswa</label>
+            <textarea id="cfgAnnouncement" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+          </div>
+          <div class="flex justify-end">
+            <button onclick="saveSchoolSettings()" class="px-5 py-2.5 rounded-xl bg-royal hover:bg-blue-700 text-white font-bold text-sm transition">
+              <i class="fa-solid fa-floppy-disk mr-1.5"></i>Simpan Pengaturan Sekolah
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 2: MANAGE EXAMS & GOOGLE FORM -->
+        <div id="tTabExams" class="hidden space-y-5">
+          <!-- Google Form Auto-Score Guide -->
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+            <p class="font-bold mb-1"><i class="fa-solid fa-lightbulb text-amber-600 mr-1"></i> Tips Agar Murid Langsung Melihat Nilai di Google Form:</p>
+            <p>Di pengaturan Google Form Anda, buka tab <strong>Setelan (Settings)</strong> &rarr; aktifkan <strong>Jadikan ini sebagai kuis</strong> &rarr; pada bagian <em>Rilis Nilai</em> pilih <strong>Segera setelah setiap pengiriman</strong>. Aplikasi ini otomatis menambahkan <code>?embedded=true</code> pada link Google Form Anda.</p>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm text-slate-800">Daftar Mata Pelajaran Ujian Kelas 6</h3>
+            <button onclick="openExamEditor(null)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+              <i class="fa-solid fa-plus mr-1"></i>Tambah Ujian Baru
+            </button>
+          </div>
+
+          <!-- Exams Table/Cards -->
+          <div id="teacherExamsList" class="space-y-3"></div>
+
+          <!-- Inline Exam Editor Form -->
+          <div id="examEditorBox" class="hidden p-5 rounded-2xl bg-slate-50 border-2 border-royal/30 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+              <h4 id="examEditorTitle" class="font-extrabold text-sm text-navy">Edit Ujian</h4>
+              <button onclick="closeExamEditor()" class="text-xs font-bold text-slate-500 hover:text-red-600">Tutup</button>
+            </div>
+            <input type="hidden" id="editExamId" />
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Kode Ujian (Unik)</label>
+                <input id="editExamCode" type="text" placeholder="MTK-K6" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase font-mono" />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Mata Pelajaran</label>
+                <input id="editExamTitle" type="text" placeholder="Matematika Kelas 6" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tipe Soal</label>
+                <select id="editExamType" onchange="toggleExamTypeFields()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
+                  <option value="gform">Link Google Form</option>
+                  <option value="native">Soal Langsung (Bawaan)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Durasi (Menit)</label>
+                <input id="editExamDuration" type="number" min="5" max="180" value="60" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Batas Pelanggaran</label>
+                <input id="editExamMaxViol" type="number" min="1" max="10" value="3" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div class="flex flex-col justify-center gap-1.5 pt-2">
+                <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                  <input id="editExamActive" type="checkbox" class="rounded text-royal" checked /> Aktif di Beranda
+                </label>
+                <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                  <input id="editExamRequirePin" type="checkbox" class="rounded text-royal" /> Wajib PIN saat Selesai
+                </label>
+              </div>
+            </div>
+
+            <!-- Google Form URL Field -->
+            <div id="editGformSection">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Link Google Form (viewform)</label>
+              <input id="editExamGformUrl" type="url" placeholder="https://docs.google.com/forms/d/e/.../viewform"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" />
+              <p class="text-[11px] text-slate-500 mt-1">Otomatis dikonversi ke mode <code>?embedded=true</code> saat disimpan.</p>
+            </div>
+
+            <!-- Native Questions Editor Section -->
+            <div id="editNativeSection" class="hidden space-y-3">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-slate-700">Daftar Soal Pilihan Ganda (<span id="editQCount">0</span> Soal)</label>
+                <button type="button" onclick="addNativeQuestionRow()" class="px-3 py-1.5 rounded-lg bg-navy text-white text-xs font-bold">
+                  <i class="fa-solid fa-plus mr-1"></i>Tambah Soal
+                </button>
+              </div>
+              <div id="editQuestionsContainer" class="space-y-3 max-h-64 overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+              <button onclick="closeExamEditor()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs">Batal</button>
+              <button onclick="saveExamFromEditor()" class="px-5 py-2 rounded-xl bg-royal hover:bg-blue-700 text-white font-bold text-xs">
+                <i class="fa-solid fa-check mr-1"></i>Simpan Ujian
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: QR CODE, BARCODE & URL GENERATOR -->
+        <div id="tTabQr" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+            <div class="flex-1">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Mata Pelajaran untuk Dibagikan ke Siswa:</label>
+              <select id="qrExamSelect" onchange="generateExamShareAssets()"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white"></select>
+            </div>
+            <button onclick="generateExamShareAssets()" class="px-4 py-2.5 rounded-xl bg-navy text-white font-bold text-sm">
+              <i class="fa-solid fa-rotate mr-1.5"></i>Buat QR & URL
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- QR & Barcode Preview Card -->
+            <div id="qrPosterCard" class="p-5 rounded-2xl bg-white border-2 border-slate-200 text-center flex flex-col items-center justify-center space-y-3">
+              <img id="qrPosterLogo" src="" alt="Logo Sekolah" class="w-14 h-14 object-contain" />
+              <div>
+                <p id="qrPosterSchool" class="text-xs font-extrabold text-navy uppercase">UPTD SPF SD INPRES KAMPUS UNHAS 1</p>
+                <h4 id="qrPosterSubject" class="text-base font-extrabold text-royal mt-0.5">-</h4>
+                <p class="text-[11px] text-slate-500">Scan QR Code atau Barcode ini di Aplikasi Exambro Kelas 6</p>
+              </div>
+              <div id="qrcodeCanvasWrap" class="p-3 bg-white rounded-xl border border-slate-200 shadow-sm inline-block"></div>
+              <div class="w-full flex flex-col items-center">
+                <svg id="barcodeSvg" class="max-w-full"></svg>
+              </div>
+            </div>
+
+            <!-- Shareable URL & Actions -->
+            <div class="space-y-4 flex flex-col justify-between">
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">URL Ujian Langsung (Auto-Load di HP Siswa)</label>
+                  <textarea id="shareUrlOutput" rows="4" readonly
+                    class="w-full p-3 rounded-xl bg-slate-50 border border-slate-300 text-xs font-mono text-slate-700"></textarea>
+                  <p class="text-[11px] text-slate-500 mt-1">
+                    URL ini membawa konfigurasi ujian secara otomatis. Saat siswa membuka link atau scan QR ini, ujian langsung terbuka tanpa perlu server tambahan!
+                  </p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button onclick="copyShareUrl()" class="py-2.5 px-4 rounded-xl bg-royal hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
+                  <i class="fa-solid fa-copy"></i>Salin URL Ujian
+                </button>
+                <button onclick="downloadQrPng()" class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
+                  <i class="fa-solid fa-download"></i>Unduh QR (PNG)
+                </button>
+                <button onclick="printQrPoster()" class="sm:col-span-2 py-2.5 px-4 rounded-xl bg-navy hover:bg-navy-light text-white font-bold text-xs flex items-center justify-center gap-2 transition">
+                  <i class="fa-solid fa-print"></i>Cetak Kartu QR Ujian (Tempel di Kelas)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: STRICT SECURITY TOGGLES -->
+        <div id="tTabSecurity" class="hidden space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+              <input id="secFullscreen" type="checkbox" class="mt-1 w-4 h-4 text-royal rounded" />
+              <div>
+                <p class="font-bold text-sm text-slate-900">Wajib Layar Penuh (Fullscreen)</p>
+                <p class="text-xs text-slate-500">Otomatis masuk fullscreen & catat pelanggaran jika siswa keluar fullscreen.</p>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+              <input id="secTabSwitch" type="checkbox" class="mt-1 w-4 h-4 text-royal rounded" />
+              <div>
+                <p class="font-bold text-sm text-slate-900">Deteksi Pindah Tab / Aplikasi</p>
+                <p class="text-xs text-slate-500">Catat pelanggaran saat siswa minimize, pindah tab, atau split-screen.</p>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+              <input id="secAlarm" type="checkbox" class="mt-1 w-4 h-4 text-royal rounded" />
+              <div>
+                <p class="font-bold text-sm text-slate-900">Alarm Suara Pelanggaran</p>
+                <p class="text-xs text-slate-500">Bunyikan alarm peringatan keras saat pelanggaran terdeteksi.</p>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+              <input id="secShortcuts" type="checkbox" class="mt-1 w-4 h-4 text-royal rounded" />
+              <div>
+                <p class="font-bold text-sm text-slate-900">Blokir Klik Kanan & Shortcut</p>
+                <p class="text-xs text-slate-500">Blokir F12, Ctrl+C/V/U/P/S, Copy-Paste, dan PrintScreen.</p>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+              <input id="secWatermark" type="checkbox" class="mt-1 w-4 h-4 text-royal rounded" />
+              <div>
+                <p class="font-bold text-sm text-slate-900">Watermark Nama Siswa</p>
+                <p class="text-xs text-slate-500">Tampilkan watermark diagonal transparan anti-screenshot di layar soal.</p>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-4 rounded-xl border border-amber-300 bg-amber-50 cursor-pointer">
+              <input id="secHideList" type="checkbox" class="mt-1 w-4 h-4 text-amber-600 rounded" />
+              <div>
+                <p class="font-bold text-sm text-amber-900">Sembunyikan Daftar Ujian di Beranda</p>
+                <p class="text-xs text-amber-700">Wajibkan siswa masuk hanya melalui Scan QR/Barcode atau URL/Kode.</p>
+              </div>
+            </label>
+          </div>
+          <div class="flex justify-end">
+            <button onclick="saveSecuritySettings()" class="px-5 py-2.5 rounded-xl bg-royal hover:bg-blue-700 text-white font-bold text-sm transition">
+              <i class="fa-solid fa-shield-halved mr-1.5"></i>Simpan Pengaturan Keamanan
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 5: HISTORY, SCORES & BACKUP -->
+        <div id="tTabLogs" class="hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-sm text-slate-800">Riwayat Ujian & Pelanggaran di Perangkat Ini</h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="filterLogClass" onchange="renderHistoryTable()" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                <option value="">Semua Kelas</option>
+              </select>
+              <select id="filterLogSubject" onchange="renderHistoryTable()" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                <option value="">Semua Mapel</option>
+              </select>
+              <button onclick="exportHistoryCsv()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">
+                <i class="fa-solid fa-file-csv mr-1"></i>Ekspor CSV
+              </button>
+              <button onclick="clearHistoryLogs()" class="px-3.5 py-2 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 font-bold text-xs">
+                <i class="fa-solid fa-trash mr-1"></i>Hapus Semua
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-100 text-slate-700 uppercase font-bold">
+                <tr>
+                  <th class="px-3 py-2.5">Siswa</th>
+                  <th class="px-3 py-2.5">Kelas</th>
+                  <th class="px-3 py-2.5">Mapel</th>
+                  <th class="px-3 py-2.5">Nilai / Status</th>
+                  <th class="px-3 py-2.5">Pelanggaran</th>
+                  <th class="px-3 py-2.5">Waktu</th>
+                  <th class="px-3 py-2.5 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+
+          <!-- Backup & Restore -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <h4 class="font-bold text-xs uppercase tracking-wider text-slate-600">Cadangkan & Pulihkan Pengaturan Aplikasi</h4>
+            <div class="flex flex-wrap gap-2.5">
+              <button onclick="exportSettingsJson()" class="px-4 py-2 rounded-xl bg-navy text-white font-bold text-xs">
+                <i class="fa-solid fa-download mr-1.5"></i>Ekspor Pengaturan (.json)
+              </button>
+              <label class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 font-bold text-xs cursor-pointer hover:bg-slate-100">
+                <i class="fa-solid fa-upload mr-1.5"></i>Impor Pengaturan (.json)
+                <input type="file" accept=".json" class="hidden" onchange="importSettingsJson(this)" />
+              </label>
+              <button onclick="resetAllSettings()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs ml-auto">
+                <i class="fa-solid fa-rotate-left mr-1.5"></i>Reset ke Awal
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 6: PANDUAN OPERASIONAL (SOP) -->
+        <div id="tTabSop" class="hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-blue-50 border border-blue-200 p-4 rounded-2xl">
+            <div>
+              <h3 class="font-extrabold text-base text-navy">Standar Operasional Prosedur (SOP) Penggunaan Aplikasi</h3>
+              <p class="text-xs text-slate-600">Panduan resmi pelaksanaan Ujian Semester Ganjil Kelas 6 SD — UPTD SPF SD Inpres Kampus Unhas 1</p>
+            </div>
+            <button onclick="printSopGuide()" class="px-4 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white font-bold text-xs flex items-center gap-2 transition shadow-sm">
+              <i class="fa-solid fa-print"></i>Cetak Panduan SOP
+            </button>
+          </div>
+
+          <div id="sopPrintableContent" class="space-y-4">
+            <!-- Tahap 1: Persiapan Guru -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-2.5">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-royal text-white font-extrabold text-xs flex items-center justify-center shrink-0">1</span>
+                <h4 class="font-extrabold text-sm text-navy">Tahap Persiapan oleh Guru / Operator Sekolah</h4>
+              </div>
+              <ol class="list-decimal pl-6 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <li>Buka aplikasi Exambro, klik tombol <strong>Panel Guru</strong> di pojok kanan atas, lalu masukkan PIN Guru (default: <code>123456</code>).</li>
+                <li>Pada tab <strong>Identitas & Logo</strong>, pastikan Nama Sekolah, Tahun Ajaran, daftar kelas (6A, 6B, 6C), KKM, dan <strong>Logo Sekolah</strong> sudah sesuai. Segera ganti PIN Guru & PIN Pengawas demi keamanan.</li>
+                <li>Siapkan soal di <strong>Google Form</strong>: buka Setelan Google Form &rarr; aktifkan <em>Jadikan ini sebagai kuis</em> &rarr; pilih Rilis Nilai <strong>Segera setelah setiap pengiriman</strong> agar murid langsung mengetahui nilainya.</li>
+                <li>Masuk ke tab <strong>Kelola Ujian & GForm</strong>, tambahkan atau edit mata pelajaran, lalu tempelkan link Google Form (<code>/viewform</code>). Guru juga dapat membuat soal pilihan ganda langsung (CBT bawaan).</li>
+                <li>Buka tab <strong>QR, Barcode & URL</strong>, pilih mata pelajaran, lalu klik <strong>Cetak Kartu QR Ujian</strong> untuk ditempel di papan tulis/meja pengawas, atau klik <strong>Salin URL Ujian</strong> untuk dibagikan ke grup kelas.</li>
+              </ol>
+            </div>
+
+            <!-- Tahap 2: Pelaksanaan oleh Murid -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-2.5">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0">2</span>
+                <h4 class="font-extrabold text-sm text-navy">Tahap Pelaksanaan oleh Murid (Kelas 6 SD)</h4>
+              </div>
+              <ol class="list-decimal pl-6 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <li>Murid <strong>tidak perlu login akun atau password</strong>. Cukup ketik <strong>Nama Lengkap</strong>, pilih <strong>Kelas (6A/6B/6C)</strong>, dan isi No. Absen (opsional).</li>
+                <li>Pilih ujian melalui salah satu cara: klik dari <strong>Daftar Ujian</strong>, pindai <strong>QR Code / Barcode</strong> menggunakan kamera, atau tempel <strong>URL / Kode Ujian</strong> dari guru.</li>
+                <li>Klik tombol <strong>Mulai Ujian Super Ketat</strong>. Aplikasi otomatis masuk ke mode <strong>Layar Penuh (Fullscreen)</strong>.</li>
+                <li>Kerjakan seluruh soal dengan teliti. Untuk soal Google Form, klik tombol <strong>Kirim (Submit)</strong> lalu klik <strong>Lihat Skor</strong> untuk melihat nilai secara langsung sebelum menekan tombol <strong>Selesai Ujian</strong> di bar atas.</li>
+                <li>Untuk soal CBT bawaan, nilai akhir, predikat, dan status tuntas KKM akan langsung tampil pada <strong>Kartu Bukti Nilai</strong> berlogo sekolah yang dapat dicetak atau disimpan sebagai PDF.</li>
+              </ol>
+            </div>
+
+            <!-- Tahap 3: Penanganan Pelanggaran oleh Pengawas -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-white border border-red-200 shadow-sm space-y-2.5">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-red-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0">3</span>
+                <h4 class="font-extrabold text-sm text-red-800">Tahap Pengawasan & Penanganan Pelanggaran</h4>
+              </div>
+              <ol class="list-decimal pl-6 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <li>Jika murid keluar layar penuh, berpindah tab/aplikasi, atau menekan pintasan terlarang (F12/Copy-Paste), <strong>alarm suara akan berbunyi</strong> dan jumlah pelanggaran tercatat otomatis.</li>
+                <li>Apabila pelanggaran mencapai batas maksimal (default <strong>3x</strong>), layar ujian langsung <strong>TERKUNCI TOTAL</strong> dengan layar peringatan merah.</li>
+                <li>Murid wajib melapor kepada <strong>Guru Pengawas</strong>. Pengawas memasukkan <strong>PIN Pengawas</strong> (default: <code>654321</code>) untuk memilih <strong>Buka Kunci</strong> (melanjutkan ujian) atau <strong>Akhiri Ujian</strong>.</li>
+                <li>Setelah ujian selesai, Guru dapat memantau hasil dan catatan pelanggaran di tab <strong>Nilai & Backup</strong> serta mengunduhnya ke format <strong>CSV (Excel)</strong>.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 mt-auto">
+    <p class="font-semibold text-slate-700">Exambro Super Ketat • UPTD SPF SD Inpres Kampus Unhas 1 (Khusus Kelas 6 SD)</p>
+    <p class="mt-0.5">Mendukung Google Form & Soal Langsung • Mode Lockdown Anti-Curang</p>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    /* =====================================================================
+       1. DEFAULT DATA & STATE MANAGEMENT (localStorage)
+       ===================================================================== */
+    const STORAGE_KEY = 'exambro_unhas1_kelas6_v1';
+
+    // Default Official SVG Emblem for UPTD SPF SD Inpres Kampus Unhas 1 Makassar
+    const DEFAULT_LOGO_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1d4ed8"/>
+            <stop offset="100%" stop-color="#0f294a"/>
+          </linearGradient>
+        </defs>
+        <path d="M60 6 L108 24 V60 C108 88 86 106 60 115 C34 106 12 88 12 60 V24 Z" fill="url(#bg)" stroke="#f59e0b" stroke-width="4.5"/>
+        <path d="M60 14 L100 29 V59 C100 82 82 98 60 106 C38 98 20 82 20 59 V29 Z" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="1.5"/>
+        <polygon points="60,21 63.5,31 74,31 65.5,37 68.5,47 60,41 51.5,47 54.5,37 46,31 56.5,31" fill="#fbbf24"/>
+        <path d="M32 62 Q46 56 60 64 Q74 56 88 62 V84 Q74 78 60 86 Q46 78 32 84 Z" fill="#ffffff"/>
+        <line x1="60" y1="64" x2="60" y2="86" stroke="#0f294a" stroke-width="2.5"/>
+        <rect x="24" y="88" width="72" height="14" rx="4" fill="#dc2626"/>
+        <text x="60" y="98" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#ffffff" text-anchor="middle">SD INPRES UNHAS 1</text>
+      </svg>
+    `);
+
+    const DEFAULT_STATE = {
+      settings: {
+        schoolName: 'UPTD SPF SD INPRES KAMPUS UNHAS 1',
+        examTitle: 'Ujian Semester Ganjil',
+        academicYear: '2026/2027',
+        classes: ['6A', '6B', '6C'],
+        announcement: 'Selamat mengerjakan Ujian Semester Ganjil Khusus Kelas 6 SD. Kerjakan dengan jujur, teliti, dan dilarang berpindah tab atau membuka aplikasi lain!',
+        kkm: 75,
+        teacherPin: '123456',
+        proctorPin: '654321',
+        logoDataUrl: DEFAULT_LOGO_SVG
+      },
+      security: {
+        requireFullscreen: true,
+        detectTabSwitch: true,
+        soundAlarm: true,
+        blockShortcuts: true,
+        showWatermark: true,
+        hideExamList: false
+      },
+      exams: [
+        {
+          id: 'exam_cbt_mtk_k6',
+          code: 'CBT-MTK-K6',
+          title: 'Matematika Kelas 6 (Soal Langsung)',
+          type: 'native',
+          gformUrl: '',
+          duration: 30,
+          maxViolations: 3,
+          requireProctorPinOnFinish: false,
+          active: true,
+          questions: [
+            {
+              q: 'Hasil dari (-15) + 28 - (-12) adalah ....',
+              options: ['15', '25', '35', '45'],
+              answer: 1
+            },
+            {
+              q: 'Sebuah taman berbentuk lingkaran memiliki jari-jari 14 meter. Berapakah luas taman tersebut? (π = 22/7)',
+              options: ['154 m²', '308 m²', '616 m²', '628 m²'],
+              answer: 2
+            },
+            {
+              q: 'Bentuk desimal dari pecahan 3/8 adalah ....',
+              options: ['0,25', '0,375', '0,625', '0,75'],
+              answer: 1
+            },
+            {
+              q: 'Sebuah kubus memiliki panjang rusuk 12 cm. Volume kubus tersebut adalah ....',
+              options: ['144 cm³', '864 cm³', '1.440 cm³', '1.728 cm³'],
+              answer: 3
+            },
+            {
+              q: 'Nilai ulangan Matematika Andi adalah 80, 85, 90, 75, dan 95. Rata-rata (mean) nilai Andi adalah ....',
+              options: ['82', '85', '86', '88'],
+              answer: 1
+            }
+          ]
+        },
+        {
+          id: 'exam_cbt_ipas_k6',
+          code: 'CBT-IPAS-K6',
+          title: 'IPAS Kelas 6 (Soal Langsung)',
+          type: 'native',
+          gformUrl: '',
+          duration: 30,
+          maxViolations: 3,
+          requireProctorPinOnFinish: false,
+          active: true,
+          questions: [
+            {
+              q: 'Peristiwa perputaran Bumi pada porosnya yang menyebabkan terjadinya siang dan malam disebut ....',
+              options: ['Revolusi Bumi', 'Rotasi Bumi', 'Gerhana Matahari', 'Gravitasi Bumi'],
+              answer: 1
+            },
+            {
+              q: 'Organ pernapasan utama pada manusia yang berfungsi sebagai tempat pertukaran oksigen dan karbon dioksida adalah ....',
+              options: ['Kerongkongan', 'Lambung', 'Paru-paru (Alveolus)', 'Jantung'],
+              answer: 2
+            },
+            {
+              q: 'Rangkaian listrik di rumah-rumah umumnya dipasang secara paralel karena ....',
+              options: [
+                'Lebih hemat kabel',
+                'Jika satu lampu mati, lampu lain tetap menyala',
+                'Nyala lampu menjadi redup',
+                'Hanya membutuhkan satu sakelar'
+              ],
+              answer: 1
+            },
+            {
+              q: 'Planet dalam tata surya yang dijuluki sebagai "Planet Merah" adalah ....',
+              options: ['Venus', 'Mars', 'Jupiter', 'Saturnus'],
+              answer: 1
+            },
+            {
+              q: 'Tumbuhan kaktus menyesuaikan diri di lingkungan gurun yang kering dengan cara ....',
+              options: [
+                'Memiliki daun yang lebar dan tipis',
+                'Menggugurkan daun saat musim hujan',
+                'Memiliki daun berbentuk duri untuk mengurangi penguapan',
+                'Memiliki akar napas di atas tanah'
+              ],
+              answer: 2
+            }
+          ]
+        },
+        {
+          id: 'exam_mtk_k6',
+          code: 'MTK-K6',
+          title: 'Matematika Kelas 6 (Google Form)',
+          type: 'gform',
+          gformUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSfD_sample_demo_link/viewform?embedded=true',
+          duration: 60,
+          maxViolations: 3,
+          requireProctorPinOnFinish: false,
+          active: true,
+          questions: []
+        },
+        {
+          id: 'exam_bindo_k6',
+          code: 'BINDO-K6',
+          title: 'Bahasa Indonesia Kelas 6 (Google Form)',
+          type: 'gform',
+          gformUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSfD_sample_demo_link/viewform?embedded=true',
+          duration: 60,
+          maxViolations: 3,
+          requireProctorPinOnFinish: false,
+          active: true,
+          questions: []
+        },
+        {
+          id: 'exam_ipas_k6',
+          code: 'IPAS-K6',
+          title: 'IPAS Kelas 6 (Google Form)',
+          type: 'gform',
+          gformUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSfD_sample_demo_link/viewform?embedded=true',
+          duration: 60,
+          maxViolations: 3,
+          requireProctorPinOnFinish: false,
+          active: true,
+          questions: []
+        },
+        {
+          id: 'exam_ppkn_k6',
+          code: 'PPKN-K6',
+          title: 'Pendidikan Pancasila Kelas 6 (Google Form)',
+          type: 'gform',
+          gformUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSfD_sample_demo_link/viewform?embedded=true',
+          duration: 45,
+          maxViolations: 3,
+          requireProctorPinOnFinish: false,
+          active: true,
+          questions: []
+        }
+      ],
+      history: []
+    };
+
+    let appState = loadState();
+    let selectedExam = null;
+    let qrScannerInstance = null;
+
+    // Active Exam Session State
+    let examSession = {
+      active: false,
+      locked: false,
+      studentName: '',
+      studentClass: '',
+      studentNisn: '',
+      exam: null,
+      remainingSeconds: 0,
+      timerInterval: null,
+      violations: 0,
+      violationLogs: [],
+      lastViolationTime: 0,
+      nativeAnswers: {},
+      nativeIndex: 0
+    };
+
+    // Web Audio API Context for Violation Alarm
+    let audioCtx = null;
+    let alarmInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
+          security: { ...DEFAULT_STATE.security, ...(parsed.security || {}) },
+          exams: Array.isArray(parsed.exams) && parsed.exams.length ? parsed.exams : JSON.parse(JSON.stringify(DEFAULT_STATE.exams)),
+          history: Array.isArray(parsed.history) ? parsed.history : []
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('Gagal menyimpan ke penyimpanan lokal browser.', 'error');
+      }
+    }
+
+    /* =====================================================================
+       2. UI UTILITIES (TOAST, CUSTOM DIALOG, CLOCK)
+       ===================================================================== */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        info: 'bg-navy text-white border-blue-400',
+        success: 'bg-emerald-600 text-white border-emerald-400',
+        warning: 'bg-amber-500 text-white border-amber-300',
+        error: 'bg-red-600 text-white border-red-400'
+      };
+      const icons = {
+        info: 'fa-circle-info',
+        success: 'fa-circle-check',
+        warning: 'fa-triangle-exclamation',
+        error: 'fa-circle-xmark'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border-l-4 text-xs sm:text-sm font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span class="flex-1">${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showDialog({ title, message, icon = 'fa-circle-info', showCancel = false, okText = 'OK', cancelText = 'Batal', showInput = false, inputLabel = '', inputPlaceholder = '' }) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('customDialog');
+        document.getElementById('dialogTitle').textContent = title || 'Informasi';
+        document.getElementById('dialogMessage').textContent = message || '';
+        document.getElementById('dialogIcon').className = `fa-solid ${icon} text-amber-400 text-lg`;
+
+        const cancelBtn = document.getElementById('dialogCancelBtn');
+        const okBtn = document.getElementById('dialogOkBtn');
+        const inputWrap = document.getElementById('dialogInputWrap');
+        const inputEl = document.getElementById('dialogInput');
+
+        okBtn.textContent = okText;
+        cancelBtn.textContent = cancelText;
+        cancelBtn.classList.toggle('hidden', !showCancel);
+
+        if (showInput) {
+          inputWrap.classList.remove('hidden');
+          document.getElementById('dialogInputLabel').textContent = inputLabel || 'Masukkan PIN';
+          inputEl.placeholder = inputPlaceholder || '••••••';
+          inputEl.value = '';
+          setTimeout(() => inputEl.focus(), 80);
+        } else {
+          inputWrap.classList.add('hidden');
+        }
+
+        modal.classList.remove('hidden');
+
+        const cleanup = (val) => {
+          modal.classList.add('hidden');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          inputEl.onkeydown = null;
+          resolve(val);
+        };
+
+        okBtn.onclick = () => cleanup(showInput ? inputEl.value : true);
+        cancelBtn.onclick = () => cleanup(showInput ? null : false);
+        inputEl.onkeydown = (e) => {
+          if (e.key === 'Enter') cleanup(inputEl.value);
+        };
+      });
+    }
+
+    function updateClockWITA() {
+      try {
+        const now = new Date();
+        const timeStr = new Intl.DateTimeFormat('id-ID', {
+          timeZone: 'Asia/Makassar',
+          hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+        }).format(now).replace(/\./g, ':');
+        const dateStr = new Intl.DateTimeFormat('id-ID', {
+          timeZone: 'Asia/Makassar',
+          weekday: 'long', day: 'numeric', month: 'short', year: 'numeric'
+        }).format(now);
+        document.getElementById('liveClock').textContent = `${timeStr} WITA`;
+        document.getElementById('liveDate').textContent = dateStr;
+      } catch (e) {
+        const now = new Date();
+        document.getElementById('liveClock').textContent = now.toTimeString().slice(0, 8) + ' WITA';
+      }
+    }
+
+    /* =====================================================================
+       3. INITIALIZATION & URL PARAMETER AUTO-LOAD
+       ===================================================================== */
+    function initApp() {
+      renderHomeUI();
+      checkUrlExamParameter();
+      updateClockWITA();
+      setInterval(updateClockWITA, 1000);
+
+      // Online/Offline listener
+      const updateNet = () => {
+        const el = document.getElementById('exOnlineStatus');
+        if (!el) return;
+        if (navigator.onLine) {
+          el.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-bold';
+          el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Online';
+        } else {
+          el.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-red-500/30 text-red-200 text-[11px] font-bold';
+          el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-red-400"></span> Offline';
+        }
+      };
+      window.addEventListener('online', updateNet);
+      window.addEventListener('offline', updateNet);
+      updateNet();
+    }
+
+    function renderHomeUI() {
+      const s = appState.settings;
+      const logoSrc = s.logoDataUrl || DEFAULT_LOGO_SVG;
+      ['hdrSchoolLogo', 'exBarSchoolLogo', 'resSchoolLogo', 'teacherPanelLogo', 'qrPosterLogo', 'cfgLogoPreview'].forEach(id => {
+        const img = document.getElementById(id);
+        if (img) img.src = logoSrc;
+      });
+      const tpSchool = document.getElementById('teacherPanelSchoolName');
+      if (tpSchool) tpSchool.textContent = s.schoolName;
+
+      document.getElementById('hdrSchoolName').textContent = s.schoolName;
+      document.getElementById('hdrSubtitle').textContent = `${s.examTitle} • Khusus Kelas 6 SD`;
+      document.getElementById('badgeAcademicYear').textContent = `TA ${s.academicYear}`;
+      document.getElementById('announcementText').textContent = s.announcement;
+
+      // Populate Classes Dropdown
+      const clsSelect = document.getElementById('studentClass');
+      clsSelect.innerHTML = s.classes.map(c => `<option value="${escapeHtml(c)}">Kelas ${escapeHtml(c)}</option>`).join('');
+
+      // Populate Active Exams List
+      const listWrap = document.getElementById('activeExamsContainer');
+      const hiddenNotice = document.getElementById('hiddenExamListNotice');
+
+      if (appState.security.hideExamList) {
+        listWrap.classList.add('hidden');
+        hiddenNotice.classList.remove('hidden');
+      } else {
+        listWrap.classList.remove('hidden');
+        hiddenNotice.classList.add('hidden');
+        const activeExams = appState.exams.filter(ex => ex.active);
+        if (activeExams.length === 0) {
+          listWrap.innerHTML = `<div class="col-span-2 text-center py-6 text-sm text-slate-500">Belum ada ujian aktif. Hubungi Guru.</div>`;
+        } else {
+          listWrap.innerHTML = activeExams.map(ex => {
+            const isSelected = selectedExam && selectedExam.id === ex.id;
+            const badge = ex.type === 'native'
+              ? '<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold">Soal Langsung</span>'
+              : '<span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-[10px] font-bold">Google Form</span>';
+            return `
+              <button onclick="selectExamById('${escapeHtml(ex.id)}')"
+                class="text-left p-3.5 rounded-xl border-2 transition flex flex-col justify-between gap-2 ${isSelected ? 'border-royal bg-blue-50/70 shadow-sm' : 'border-slate-200 hover:border-blue-300 bg-white'}">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="font-mono text-[11px] font-bold text-slate-500">${escapeHtml(ex.code)}</span>
+                  ${badge}
+                </div>
+                <p class="font-bold text-sm text-slate-900 leading-snug">${escapeHtml(ex.title)}</p>
+                <div class="flex items-center gap-3 text-[11px] text-slate-500 font-medium">
+                  <span><i class="fa-regular fa-clock mr-1"></i>${ex.duration} mnt</span>
+                  <span><i class="fa-solid fa-shield mr-1"></i>Maks ${ex.maxViolations}x</span>
+                </div>
+              </button>
+            `;
+          }).join('');
+        }
+      }
+
+      renderSelectedExamBox();
+    }
+
+    function selectExamById(id) {
+      const found = appState.exams.find(e => e.id === id);
+      if (found) {
+        selectedExam = found;
+        renderHomeUI();
+        showToast(`Ujian "${found.title}" dipilih.`, 'success');
+      }
+    }
+
+    function renderSelectedExamBox() {
+      const box = document.getElementById('selectedExamBox');
+      const content = document.getElementById('selectedExamContent');
+      if (!selectedExam) {
+        box.className = 'mt-5 p-4 rounded-xl bg-slate-50 border-2 border-dashed border-slate-300';
+        content.innerHTML = '<span class="text-slate-500 italic">Belum ada ujian dipilih. Silakan Scan QR, masukkan URL/Kode, atau pilih di sebelah kanan.</span>';
+        return;
+      }
+      box.className = 'mt-5 p-4 rounded-xl bg-blue-50 border-2 border-royal';
+      const typeLabel = selectedExam.type === 'native'
+        ? `Soal Langsung (${(selectedExam.questions || []).length} Soal)`
+        : 'Link Google Form Terintegrasi';
+      content.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <p class="font-extrabold text-sm text-navy">${escapeHtml(selectedExam.title)}</p>
+          <span class="px-2 py-0.5 rounded bg-navy text-white font-mono text-[10px] font-bold">${escapeHtml(selectedExam.code)}</span>
+        </div>
+        <p class="text-xs text-slate-600 mt-1">${typeLabel} • Durasi ${selectedExam.duration} Menit • Maks Pelanggaran ${selectedExam.maxViolations}x</p>
+      `;
+    }
+
+    function encodeExamPayload(examObj) {
+      const payload = {
+        s: appState.settings.schoolName,
+        e: {
+          id: examObj.id,
+          code: examObj.code,
+          title: examObj.title,
+          type: examObj.type,
+          gformUrl: examObj.gformUrl,
+          duration: examObj.duration,
+          maxViolations: examObj.maxViolations,
+          requireProctorPinOnFinish: examObj.requireProctorPinOnFinish,
+          questions: examObj.type === 'native' ? examObj.questions : []
+        }
+      };
+      return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    }
+
+    function decodeExamPayload(b64) {
+      try {
+        const json = decodeURIComponent(escape(atob(b64)));
+        return JSON.parse(json);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function checkUrlExamParameter() {
+      const params = new URLSearchParams(window.location.search);
+      const examParam = params.get('exam');
+      const formParam = params.get('form');
+
+      if (formParam) {
+        if (parseAndLoadExamString(formParam)) {
+          document.getElementById('autoLoadBanner').classList.remove('hidden');
+          document.getElementById('autoLoadText').textContent = 'Link Google Form dari Guru otomatis dimuat. Silakan isi Nama & Kelas lalu klik Mulai Ujian.';
+        }
+        return;
+      }
+
+      if (!examParam) return;
+      const decoded = decodeExamPayload(examParam);
+      if (decoded && decoded.e && decoded.e.title) {
+        selectedExam = decoded.e;
+        if (decoded.s) {
+          document.getElementById('hdrSchoolName').textContent = decoded.s;
+        }
+        document.getElementById('autoLoadBanner').classList.remove('hidden');
+        document.getElementById('autoLoadText').textContent = `Ujian "${decoded.e.title}" otomatis dimuat. Silakan isi Nama & Kelas lalu klik Mulai Ujian.`;
+        renderSelectedExamBox();
+        showToast('Ujian berhasil dimuat dari tautan Guru!', 'success');
+      } else {
+        // Fallback: check if ?exam=KODE_UJIAN matches an exam code
+        const byCode = appState.exams.find(ex => ex.code.toLowerCase() === examParam.toLowerCase());
+        if (byCode) {
+          selectedExam = byCode;
+          document.getElementById('autoLoadBanner').classList.remove('hidden');
+          document.getElementById('autoLoadText').textContent = `Ujian "${byCode.title}" otomatis dimuat. Silakan isi Nama & Kelas lalu klik Mulai Ujian.`;
+          renderSelectedExamBox();
+          showToast(`Ujian "${byCode.title}" dimuat dari URL!`, 'success');
+        }
+      }
+    }
+
+    function clearAutoLoad() {
+      selectedExam = null;
+      document.getElementById('autoLoadBanner').classList.add('hidden');
+      renderHomeUI();
+    }
+
+    /* =====================================================================
+       4. STUDENT ENTRY TABS, QR SCANNER & MANUAL URL/CODE
+       ===================================================================== */
+    function switchEntryTab(tab) {
+      ['list', 'qr', 'url'].forEach(t => {
+        document.getElementById(`entryTab${capitalize(t)}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tabBtn${capitalize(t)}`);
+        if (t === tab) {
+          btn.className = 'entry-tab-btn py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-white text-navy shadow-sm';
+        } else {
+          btn.className = 'entry-tab-btn py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-navy';
+        }
+      });
+      if (tab !== 'qr') stopQrScanner();
+    }
+
+    function capitalize(s) {
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+
+    function normalizeGformUrl(url) {
+      let clean = url.trim();
+      if (!clean) return '';
+      if (clean.includes('docs.google.com/forms')) {
+        if (!clean.includes('embedded=true')) {
+          clean += (clean.includes('?') ? '&' : '?') + 'embedded=true';
+        }
+      }
+      return clean;
+    }
+
+    function parseAndLoadExamString(rawText) {
+      const text = (rawText || '').trim();
+      if (!text) {
+        showToast('Masukkan URL atau Kode Ujian terlebih dahulu.', 'warning');
+        return false;
+      }
+
+      // 1. Check if URL contains ?exam=...
+      try {
+        if (text.includes('exam=')) {
+          const urlObj = new URL(text.startsWith('http') ? text : 'https://dummy.local/' + text);
+          const examParam = urlObj.searchParams.get('exam');
+          if (examParam) {
+            const decoded = decodeExamPayload(examParam);
+            if (decoded && decoded.e) {
+              selectedExam = decoded.e;
+              renderSelectedExamBox();
+              showToast(`Ujian "${decoded.e.title}" berhasil dimuat!`, 'success');
+              return true;
+            }
+          }
+        }
+      } catch (e) {}
+
+      // 2. Check if direct Google Form URL
+      if (text.includes('docs.google.com/forms') || text.includes('forms.gle/')) {
+        selectedExam = {
+          id: 'exam_direct_gform',
+          code: 'GFORM-URL',
+          title: 'Ujian Google Form (Tautan Langsung)',
+          type: 'gform',
+          gformUrl: normalizeGformUrl(text),
+          duration: 60,
+          maxViolations: 3,
+          requireProctorPinOnFinish: false,
+          questions: []
+        };
+        renderSelectedExamBox();
+        showToast('Link Google Form berhasil dimuat!', 'success');
+        return true;
+      }
+
+      // 3. Check if matches an existing Exam Code
+      const byCode = appState.exams.find(ex => ex.code.toLowerCase() === text.toLowerCase());
+      if (byCode) {
+        selectedExam = byCode;
+        renderHomeUI();
+        showToast(`Ujian "${byCode.title}" ditemukan!`, 'success');
+        return true;
+      }
+
+      showToast('Kode atau URL ujian tidak dikenali. Periksa kembali dari Guru.', 'error');
+      return false;
+    }
+
+    function processManualEntry() {
+      const val = document.getElementById('manualUrlInput').value;
+      parseAndLoadExamString(val);
+    }
+
+    function startQrScanner() {
+      if (typeof Html5Qrcode === 'undefined') {
+        showToast('Library pemindai QR belum termuat. Periksa koneksi internet.', 'error');
+        return;
+      }
+      document.getElementById('qrPlaceholder').classList.add('hidden');
+      document.getElementById('btnStartCamera').classList.add('hidden');
+      document.getElementById('btnStopCamera').classList.remove('hidden');
+
+      qrScannerInstance = new Html5Qrcode('qrReader');
+      qrScannerInstance.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        (decodedText) => {
+          stopQrScanner();
+          if (parseAndLoadExamString(decodedText)) {
+            showToast('QR / Barcode berhasil dipindai!', 'success');
+          }
+        },
+        () => {}
+      ).catch(() => {
+        showToast('Tidak dapat mengakses kamera. Gunakan fitur Upload Gambar QR.', 'warning');
+        stopQrScanner();
+      });
+    }
+
+    function stopQrScanner() {
+      if (qrScannerInstance) {
+        qrScannerInstance.stop().then(() => {
+          qrScannerInstance.clear();
+          qrScannerInstance = null;
+        }).catch(() => {
+          qrScannerInstance = null;
+        });
+      }
+      document.getElementById('qrPlaceholder').classList.remove('hidden');
+      document.getElementById('btnStartCamera').classList.remove('hidden');
+      document.getElementById('btnStopCamera').classList.add('hidden');
+    }
+
+    function scanQrFromFile(input) {
+      if (!input.files || !input.files[0]) return;
+      if (typeof Html5Qrcode === 'undefined') {
+        showToast('Library QR belum siap.', 'error');
+        return;
+      }
+      const html5QrCode = new Html5Qrcode('qrFileReaderHidden');
+      html5QrCode.scanFile(input.files[0], true)
+        .then(decodedText => {
+          parseAndLoadExamString(decodedText);
+          html5QrCode.clear();
+        })
+        .catch(() => {
+          showToast('QR Code tidak terbaca pada gambar tersebut.', 'error');
+        });
+      input.value = '';
+    }
+
+    /* =====================================================================
+       5. STRICT LOCKDOWN EXAM ENGINE
+       ===================================================================== */
+    async function startExamFlow() {
+      const name = document.getElementById('studentName').value.trim();
+      const cls = document.getElementById('studentClass').value;
+      const nisn = document.getElementById('studentNisn').value.trim();
+
+      if (!name) {
+        showToast('Silakan isi Nama Lengkap Siswa terlebih dahulu!', 'warning');
+        document.getElementById('studentName').focus();
+        return;
+      }
+      if (!selectedExam) {
+        showToast('Silakan pilih ujian, scan QR, atau masukkan URL ujian!', 'warning');
+        return;
+      }
+
+      const confirmed = await showDialog({
+        title: 'Konfirmasi Mulai Ujian Super Ketat',
+        message: `Nama: ${name}\nKelas: ${cls}\nMata Pelajaran: ${selectedExam.title}\nDurasi: ${selectedExam.duration} Menit\n\nMode Layar Penuh dan Pengawasan Anti-Curang akan segera diaktifkan. Siap memulai?`,
+        icon: 'fa-shield-halved',
+        showCancel: true,
+        okText: 'Ya, Mulai Sekarang',
+        cancelText: 'Periksa Lagi'
+      });
+
+      if (!confirmed) return;
+
+      stopQrScanner();
+      initAudioContext();
+
+      // Request Fullscreen gracefully
+      if (appState.security.requireFullscreen) {
+        try {
+          if (document.documentElement.requestFullscreen) {
+            await document.documentElement.requestFullscreen();
+          }
+        } catch (e) {
+          // Graceful fallback if restricted by iframe sandbox
+        }
+      }
+
+      // Initialize Session
+      examSession = {
+        active: true,
+        locked: false,
+        studentName: name,
+        studentClass: cls,
+        studentNisn: nisn,
+        exam: selectedExam,
+        remainingSeconds: (selectedExam.duration || 60) * 60,
+        timerInterval: null,
+        violations: 0,
+        violationLogs: [],
+        lastViolationTime: 0,
+        nativeAnswers: {},
+        nativeIndex: 0
+      };
+
+      // Setup Top Bar
+      document.getElementById('exBarStudent').textContent = `${name} (${cls})`;
+      document.getElementById('exBarSubject').textContent = selectedExam.title;
+      document.getElementById('exViolationCount').textContent = '0';
+      document.getElementById('exViolationMax').textContent = String(selectedExam.maxViolations || 3);
+
+      // Setup Watermark
+      const wm = document.getElementById('examWatermark');
+      if (appState.security.showWatermark) {
+        wm.classList.remove('hidden');
+        const wmText = `${name} • ${cls}<br/>${appState.settings.schoolName}`;
+        wm.innerHTML = Array(12).fill(`<div class="watermark-item">${wmText}</div>`).join('');
+      } else {
+        wm.classList.add('hidden');
+      }
+
+      // Setup Content Mode
+      if (selectedExam.type === 'native') {
+        document.getElementById('gformContainer').classList.add('hidden');
+        document.getElementById('nativeQuizContainer').classList.remove('hidden');
+        renderNativeQuestion();
+      } else {
+        document.getElementById('nativeQuizContainer').classList.add('hidden');
+        document.getElementById('gformContainer').classList.remove('hidden');
+        document.getElementById('gformIframe').src = normalizeGformUrl(selectedExam.gformUrl);
+      }
+
+      // Show Lockdown Overlay
+      document.getElementById('examLockdownOverlay').classList.remove('hidden');
+      document.getElementById('examContentWrapper').classList.remove('exam-blurred');
+      document.getElementById('violationWarningModal').classList.add('hidden');
+      document.getElementById('autoLockModal').classList.add('hidden');
+
+      // Start Countdown Timer
+      updateTimerDisplay();
+      examSession.timerInterval = setInterval(() => {
+        if (!examSession.active) return;
+        examSession.remainingSeconds--;
+        updateTimerDisplay();
+        if (examSession.remainingSeconds <= 0) {
+          clearInterval(examSession.timerInterval);
+          completeExamSession(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const sec = Math.max(0, examSession.remainingSeconds);
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      const display = document.getElementById('exTimerDisplay');
+      const box = document.getElementById('exTimerBox');
+      display.textContent = `${m}:${s}`;
+      if (sec <= 300) {
+        box.className = 'px-3 py-1 rounded-lg bg-red-600 border border-red-300 font-mono text-sm font-extrabold text-white flex items-center gap-1.5 animate-pulse';
+      } else {
+        box.className = 'px-3 py-1 rounded-lg bg-navy-dark border border-amber-400/40 font-mono text-sm font-extrabold text-amber-300 flex items-center gap-1.5';
+      }
+    }
+
+    function reloadGformFrame() {
+      const iframe = document.getElementById('gformIframe');
+      iframe.src = iframe.src;
+      showToast('Memuat ulang halaman Google Form...', 'info');
+    }
+
+    /* ==================== NATIVE QUIZ RENDERER ==================== */
+    function renderNativeQuestion() {
+      const questions = examSession.exam.questions || [];
+      if (questions.length === 0) {
+        document.getElementById('nativeQuestionText').textContent = 'Belum ada soal pada ujian ini.';
+        return;
+      }
+      const idx = examSession.nativeIndex;
+      const qObj = questions[idx];
+
+      // Progress & Nav Pills
+      const answeredCount = Object.keys(examSession.nativeAnswers).length;
+      document.getElementById('nativeProgressText').textContent = `${answeredCount}/${questions.length} Terjawab`;
+
+      document.getElementById('nativeNavPills').innerHTML = questions.map((_, i) => {
+        const isCurrent = i === idx;
+        const isAnswered = examSession.nativeAnswers[i] !== undefined;
+        let cls = 'bg-slate-100 text-slate-600 border-slate-200';
+        if (isCurrent) cls = 'bg-royal text-white border-royal ring-2 ring-blue-300';
+        else if (isAnswered) cls = 'bg-emerald-100 text-emerald-800 border-emerald-300';
+        return `<button onclick="jumpNativeQuestion(${i})" class="w-9 h-9 rounded-xl border font-bold text-xs transition ${cls}">${i + 1}</button>`;
+      }).join('');
+
+      document.getElementById('nativeQuestionNumber').textContent = `Soal ${idx + 1} dari ${questions.length}`;
+      document.getElementById('nativeQuestionText').textContent = qObj.q;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('nativeOptionsList').innerHTML = qObj.options.map((opt, optIdx) => {
+        const selected = examSession.nativeAnswers[idx] === optIdx;
+        return `
+          <button onclick="selectNativeAnswer(${idx}, ${optIdx})"
+            class="w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition flex items-center gap-3.5 ${selected ? 'border-royal bg-blue-50 text-navy font-bold shadow-sm' : 'border-slate-200 hover:border-blue-300 bg-white text-slate-800'}">
+            <span class="w-8 h-8 rounded-lg flex items-center justify-center font-extrabold text-sm shrink-0 ${selected ? 'bg-royal text-white' : 'bg-slate-100 text-slate-600'}">
+              ${letters[optIdx]}
+            </span>
+            <span class="text-sm sm:text-base leading-snug">${escapeHtml(opt)}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Prev / Next / Submit visibility
+      document.getElementById('btnNativePrev').disabled = idx === 0;
+      const isLast = idx === questions.length - 1;
+      document.getElementById('btnNativeNext').classList.toggle('hidden', isLast);
+      document.getElementById('btnNativeSubmit').classList.toggle('hidden', !isLast);
+    }
+
+    function selectNativeAnswer(qIdx, optIdx) {
+      examSession.nativeAnswers[qIdx] = optIdx;
+      renderNativeQuestion();
+    }
+
+    function navigateNativeQuestion(dir) {
+      const max = (examSession.exam.questions || []).length - 1;
+      examSession.nativeIndex = Math.max(0, Math.min(max, examSession.nativeIndex + dir));
+      renderNativeQuestion();
+    }
+
+    function jumpNativeQuestion(i) {
+      examSession.nativeIndex = i;
+      renderNativeQuestion();
+    }
+
+    /* =====================================================================
+       6. ANTI-CHEAT DETECTION & WEB AUDIO ALARM
+       ===================================================================== */
+    function initAudioContext() {
+      try {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContext();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
+
+    function startAlarmSound() {
+      if (!appState.security.soundAlarm) return;
+      stopAlarmSound();
+      const beep = () => {
+        try {
+          initAudioContext();
+          if (!audioCtx) return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+          osc.frequency.setValueAtTime(660, audioCtx.currentTime + 0.15);
+          gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.35);
+        } catch (e) {}
+      };
+      beep();
+      alarmInterval = setInterval(beep, 700);
+    }
+
+    function stopAlarmSound() {
+      if (alarmInterval) {
+        clearInterval(alarmInterval);
+        alarmInterval = null;
+      }
+    }
+
+    function recordViolation(reason) {
+      if (!examSession.active || examSession.locked) return;
+      const now = Date.now();
+      // Debounce duplicate events within 1.5 seconds
+      if (now - examSession.lastViolationTime < 1500) return;
+      examSession.lastViolationTime = now;
+
+      examSession.violations++;
+      const timeStr = new Date().toLocaleTimeString('id-ID');
+      examSession.violationLogs.push(`[${timeStr}] ${reason}`);
+
+      const maxV = examSession.exam.maxViolations || 3;
+      document.getElementById('exViolationCount').textContent = String(examSession.violations);
+      document.getElementById('examContentWrapper').classList.add('exam-blurred');
+      startAlarmSound();
+
+      if (examSession.violations >= maxV) {
+        // AUTO-LOCK SCREEN
+        examSession.locked = true;
+        document.getElementById('violationWarningModal').classList.add('hidden');
+        document.getElementById('autoLockModal').classList.remove('hidden');
+        document.getElementById('proctorUnlockPin').value = '';
+        document.getElementById('lockViolationLog').innerHTML = examSession.violationLogs
+          .map(l => `<p class="font-mono text-[11px] text-red-700">${escapeHtml(l)}</p>`).join('');
+      } else {
+        // WARNING OVERLAY
+        document.getElementById('violationReasonText').textContent = reason;
+        document.getElementById('warnViolNum').textContent = String(examSession.violations);
+        document.getElementById('warnViolMax').textContent = String(maxV);
+        document.getElementById('warnViolTime').textContent = `Tercatat pada pukul ${timeStr}`;
+        document.getElementById('violationWarningModal').classList.remove('hidden');
+      }
+    }
+
+    async function dismissViolationWarning() {
+      stopAlarmSound();
+      document.getElementById('violationWarningModal').classList.add('hidden');
+      document.getElementById('examContentWrapper').classList.remove('exam-blurred');
+      if (appState.security.requireFullscreen && !document.fullscreenElement) {
+        try { await document.documentElement.requestFullscreen(); } catch (e) {}
+      }
+    }
+
+    function proctorUnlockContinue() {
+      const pin = document.getElementById('proctorUnlockPin').value.trim();
+      if (pin !== appState.settings.proctorPin && pin !== appState.settings.teacherPin) {
+        showToast('PIN Pengawas salah!', 'error');
+        return;
+      }
+      stopAlarmSound();
+      examSession.locked = false;
+      examSession.violations = Math.max(0, (examSession.exam.maxViolations || 3) - 1);
+      document.getElementById('exViolationCount').textContent = String(examSession.violations);
+      document.getElementById('autoLockModal').classList.add('hidden');
+      document.getElementById('examContentWrapper').classList.remove('exam-blurred');
+      showToast('Kunci ujian dibuka oleh Guru Pengawas.', 'success');
+      if (appState.security.requireFullscreen && !document.fullscreenElement) {
+        try { document.documentElement.requestFullscreen(); } catch (e) {}
+      }
+    }
+
+    function proctorForceFinish() {
+      const pin = document.getElementById('proctorUnlockPin').value.trim();
+      if (pin !== appState.settings.proctorPin && pin !== appState.settings.teacherPin) {
+        showToast('PIN Pengawas salah!', 'error');
+        return;
+      }
+      stopAlarmSound();
+      completeExamSession(false, 'Diakhiri oleh Pengawas (Terkunci)');
+    }
+
+    // Global Anti-Cheat Event Listeners
+    document.addEventListener('visibilitychange', () => {
+      if (examSession.active && appState.security.detectTabSwitch && document.hidden) {
+        recordViolation('Terdeteksi berpindah tab atau keluar dari jendela browser.');
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      if (!examSession.active || !appState.security.detectTabSwitch) return;
+      // Ignore blur caused by clicking inside the Google Form iframe
+      setTimeout(() => {
+        if (document.activeElement && document.activeElement.tagName === 'IFRAME') return;
+        if (examSession.active && !document.hasFocus()) {
+          recordViolation('Terdeteksi membuka aplikasi lain atau keluar fokus layar ujian.');
+        }
+      }, 200);
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      if (examSession.active && appState.security.requireFullscreen && !document.fullscreenElement) {
+        recordViolation('Terdeteksi keluar dari mode Layar Penuh (Fullscreen).');
+      }
+    });
+
+    document.addEventListener('contextmenu', (e) => {
+      if (examSession.active && appState.security.blockShortcuts) {
+        e.preventDefault();
+        showToast('Klik kanan diblokir selama ujian!', 'warning');
+      }
+    });
+
+    ['copy', 'cut', 'paste'].forEach(evt => {
+      document.addEventListener(evt, (e) => {
+        if (examSession.active && appState.security.blockShortcuts) {
+          e.preventDefault();
+          showToast('Fitur Copy/Paste diblokir selama ujian!', 'warning');
+        }
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!examSession.active || !appState.security.blockShortcuts) return;
+      const key = e.key.toLowerCase();
+      const ctrl = e.ctrlKey || e.metaKey;
+      const blocked =
+        e.key === 'F12' ||
+        e.key === 'PrintScreen' ||
+        (ctrl && e.shiftKey && ['i', 'j', 'c'].includes(key)) ||
+        (ctrl && ['u', 'c', 'v', 'x', 'p', 's'].includes(key));
+
+      if (blocked) {
+        e.preventDefault();
+        recordViolation(`Tombol pintasan terlarang terdeteksi (${e.key}).`);
+      }
+    });
+
+    window.addEventListener('beforeunload', (e) => {
+      if (examSession.active) {
+        e.preventDefault();
+        e.returnValue = 'Ujian sedang berlangsung!';
+      }
+    });
+
+    /* =====================================================================
+       7. FINISH EXAM & OFFICIAL SCORE CARD
+       ===================================================================== */
+    async function requestFinishExam() {
+      if (!examSession.active) return;
+
+      if (examSession.exam.requireProctorPinOnFinish) {
+        const pin = await showDialog({
+          title: 'PIN Pengawas Diperlukan',
+          message: 'Ujian ini mewajibkan PIN Guru Pengawas untuk mengakhiri sesi ujian.',
+          icon: 'fa-key',
+          showCancel: true,
+          showInput: true,
+          inputLabel: 'Masukkan PIN Pengawas',
+          okText: 'Selesaikan Ujian'
+        });
+        if (pin === null) return;
+        if (pin !== appState.settings.proctorPin && pin !== appState.settings.teacherPin) {
+          showToast('PIN Pengawas salah!', 'error');
+          return;
+        }
+        completeExamSession(false);
+        return;
+      }
+
+      const msg = examSession.exam.type === 'gform'
+        ? 'Pastikan Anda sudah menekan tombol KIRIM (Submit) dan melihat nilai di dalam Google Form sebelum keluar. Yakin ingin mengakhiri ujian?'
+        : 'Apakah Anda yakin ingin mengirim semua jawaban dan melihat nilai akhir Anda sekarang?';
+
+      const ok = await showDialog({
+        title: 'Selesai Ujian?',
+        message: msg,
+        icon: 'fa-flag-checkered',
+        showCancel: true,
+        okText: 'Ya, Selesai & Lihat Hasil',
+        cancelText: 'Lanjutkan Mengerjakan'
+      });
+      if (ok) completeExamSession(false);
+    }
+
+    function completeExamSession(isTimeout = false, customNote = '') {
+      stopAlarmSound();
+      clearInterval(examSession.timerInterval);
+      examSession.active = false;
+      examSession.locked = false;
+
+      if (document.fullscreenElement) {
+        try { document.exitFullscreen(); } catch (e) {}
+      }
+
+      document.getElementById('examLockdownOverlay').classList.add('hidden');
+      document.getElementById('gformIframe').src = 'about:blank';
+
+      const nowStr = new Date().toLocaleString('id-ID', { timeZone: 'Asia/Makassar' }) + ' WITA';
+      const ex = examSession.exam;
+      const kkm = Number(appState.settings.kkm) || 75;
+
+      let scoreText = 'Terkirim (Lihat di GForm)';
+      let numericScore = null;
+      let correctCount = 0;
+      let totalQ = 0;
+      let statusLabel = customNote || (isTimeout ? 'Waktu Habis' : 'Selesai');
+
+      if (ex.type === 'native') {
+        const questions = ex.questions || [];
+        totalQ = questions.length;
+        questions.forEach((q, i) => {
+          if (examSession.nativeAnswers[i] === q.answer) correctCount++;
+        });
+        numericScore = totalQ > 0 ? Math.round((correctCount / totalQ) * 100) : 0;
+        scoreText = String(numericScore);
+        statusLabel = numericScore >= kkm ? `TUNTAS (KKM ${kkm})` : `BELUM TUNTAS (KKM ${kkm})`;
+      }
+
+      // Save to History
+      appState.history.unshift({
+        name: examSession.studentName,
+        className: examSession.studentClass,
+        nisn: examSession.studentNisn,
+        subject: ex.title,
+        score: scoreText,
+        status: statusLabel,
+        violations: examSession.violations,
+        timestamp: nowStr
+      });
+      saveState();
+
+      // Populate Official Result Modal
+      document.getElementById('resSchoolName').textContent = appState.settings.schoolName;
+      document.getElementById('resExamMeta').textContent = `${appState.settings.examTitle} • TA ${appState.settings.academicYear}`;
+      document.getElementById('resStudentName').textContent = examSession.studentName;
+      document.getElementById('resStudentClass').textContent = `${examSession.studentClass}${examSession.studentNisn ? ' / ' + examSession.studentNisn : ''}`;
+      document.getElementById('resSubject').textContent = ex.title;
+      document.getElementById('resViolations').textContent = `${examSession.violations} Pelanggaran`;
+      document.getElementById('resViolations').className = examSession.violations > 0 ? 'font-bold text-red-600 text-right' : 'font-bold text-emerald-600 text-right';
+      document.getElementById('resTimestamp').textContent = nowStr;
+
+      const scoreCircle = document.getElementById('resScoreCircle');
+      const scoreVal = document.getElementById('resScoreValue');
+      const gradeBadge = document.getElementById('resGradeBadge');
+      const statusBadge = document.getElementById('resStatusBadge');
+      const detailStats = document.getElementById('resDetailStats');
+
+      if (ex.type === 'native') {
+        detailStats.classList.remove('hidden');
+        document.getElementById('resCorrectWrong').textContent = `${correctCount} Benar / ${totalQ - correctCount} Salah (dari ${totalQ} Soal)`;
+        scoreVal.textContent = numericScore;
+        const tuntas = numericScore >= kkm;
+        scoreCircle.className = `w-28 h-28 rounded-full mx-auto flex flex-col items-center justify-center border-8 shadow-inner ${tuntas ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-red-500 bg-red-50 text-red-700'}`;
+
+        let grade = 'D';
+        if (numericScore >= 90) grade = 'A (Sangat Baik)';
+        else if (numericScore >= 80) grade = 'B (Baik)';
+        else if (numericScore >= kkm) grade = 'C (Cukup)';
+        else grade = 'D (Perlu Bimbingan)';
+
+        gradeBadge.textContent = `Predikat: ${grade}`;
+        statusBadge.textContent = statusLabel;
+        statusBadge.className = `px-3 py-1 rounded-full text-xs font-extrabold ${tuntas ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}`;
+      } else {
+        detailStats.classList.add('hidden');
+        scoreVal.innerHTML = '<i class="fa-solid fa-check text-3xl"></i>';
+        scoreCircle.className = 'w-28 h-28 rounded-full mx-auto flex flex-col items-center justify-center border-8 border-royal bg-blue-50 text-royal shadow-inner';
+        gradeBadge.textContent = 'Mode Google Form';
+        statusBadge.textContent = customNote || 'Sesi Ujian Selesai';
+        statusBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-blue-100 text-blue-800';
+      }
+
+      document.getElementById('resultModal').classList.remove('hidden');
+    }
+
+    function closeResultModal() {
+      document.getElementById('resultModal').classList.add('hidden');
+    }
+
+    /* =====================================================================
+       8. TEACHER / ADMIN PANEL LOGIC
+       ===================================================================== */
+    async function openTeacherLogin() {
+      const pin = await showDialog({
+        title: 'Masuk Panel Guru / Admin',
+        message: 'Masukkan PIN Guru untuk mengedit pengaturan sekolah, soal Google Form, QR Code, dan keamanan.\n(PIN default awal: 123456)',
+        icon: 'fa-user-shield',
+        showCancel: true,
+        showInput: true,
+        inputLabel: 'PIN Guru',
+        inputPlaceholder: '123456',
+        okText: 'Masuk Panel'
+      });
+      if (pin === null) return;
+      if (pin.trim() !== appState.settings.teacherPin) {
+        showToast('PIN Guru salah!', 'error');
+        return;
+      }
+      openTeacherPanel();
+    }
+
+    function openTeacherPanel() {
+      populateTeacherForms();
+      switchTeacherTab('school');
+      document.getElementById('teacherPanelModal').classList.remove('hidden');
+    }
+
+    function closeTeacherPanel() {
+      document.getElementById('teacherPanelModal').classList.add('hidden');
+      renderHomeUI();
+    }
+
+    function switchTeacherTab(tab) {
+      ['school', 'exams', 'qr', 'security', 'logs', 'sop'].forEach(t => {
+        document.getElementById(`tTab${capitalize(t)}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tTabBtn${capitalize(t)}`);
+        if (t === tab) {
+          btn.className = 't-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-navy shadow-sm';
+        } else {
+          btn.className = 't-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-slate-600 hover:text-navy';
+        }
+      });
+      if (tab === 'qr') {
+        populateQrExamDropdown();
+        generateExamShareAssets();
+      }
+      if (tab === 'logs') {
+        populateLogFilters();
+        renderHistoryTable();
+      }
+    }
+
+    function handleLogoUpload(input) {
+      if (!input.files || !input.files[0]) return;
+      const file = input.files[0];
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 256;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL('image/png', 0.9);
+          appState.settings.logoDataUrl = compressedDataUrl;
+          saveState();
+          renderHomeUI();
+          showToast('Logo sekolah berhasil diperbarui & disimpan!', 'success');
+        };
+        img.onerror = () => showToast('File gambar tidak valid.', 'error');
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      input.value = '';
+    }
+
+    function resetSchoolLogo() {
+      appState.settings.logoDataUrl = DEFAULT_LOGO_SVG;
+      saveState();
+      renderHomeUI();
+      showToast('Logo sekolah dikembalikan ke logo bawaan.', 'info');
+    }
+
+    function printSopGuide() {
+      const sopHtml = document.getElementById('sopPrintableContent').innerHTML;
+      const logoSrc = appState.settings.logoDataUrl || DEFAULT_LOGO_SVG;
+      const printArea = document.getElementById('printArea');
+      const originalHtml = printArea.innerHTML;
+      printArea.innerHTML = `
+        <div class="max-w-3xl mx-auto space-y-4">
+          <div class="flex items-center gap-4 border-b-2 border-navy pb-3">
+            <img src="${logoSrc}" class="w-16 h-16 object-contain" />
+            <div>
+              <h2 class="text-lg font-extrabold text-navy">${escapeHtml(appState.settings.schoolName)}</h2>
+              <p class="text-sm font-bold text-royal">Panduan Operasional (SOP) Exambro Super Ketat — Khusus Kelas 6 SD</p>
+              <p class="text-xs text-slate-500">${escapeHtml(appState.settings.examTitle)} • TA ${escapeHtml(appState.settings.academicYear)}</p>
+            </div>
+          </div>
+          ${sopHtml}
+        </div>
+      `;
+      window.print();
+      printArea.innerHTML = originalHtml;
+    }
+    function saveSchoolSettings() {
+      const classesRaw = document.getElementById('cfgClasses').value
+        .split(',').map(c => c.trim()).filter(Boolean);
+      appState.settings = {
+        ...appState.settings,
+        schoolName: document.getElementById('cfgSchoolName').value.trim() || DEFAULT_STATE.settings.schoolName,
+        examTitle: document.getElementById('cfgExamTitle').value.trim() || DEFAULT_STATE.settings.examTitle,
+        academicYear: document.getElementById('cfgAcademicYear').value.trim() || '2026/2027',
+        classes: classesRaw.length ? classesRaw : ['6A', '6B', '6C'],
+        kkm: Math.max(0, Math.min(100, Number(document.getElementById('cfgKkm').value) || 75)),
+        teacherPin: document.getElementById('cfgTeacherPin').value.trim() || '123456',
+        proctorPin: document.getElementById('cfgProctorPin').value.trim() || '654321',
+        announcement: document.getElementById('cfgAnnouncement').value.trim()
+      };
+      saveState();
+      renderHomeUI();
+      showToast('Pengaturan sekolah & PIN berhasil disimpan!', 'success');
+    }
+    /* ==================== HISTORY, CSV & BACKUP/RESTORE ==================== */
+    function populateLogFilters() {
+      const clsSel = document.getElementById('filterLogClass');
+      const subjSel = document.getElementById('filterLogSubject');
+      if (!clsSel || !subjSel) return;
+      const curCls = clsSel.value;
+      const curSubj = subjSel.value;
+
+      const uniqueClasses = [...new Set(appState.history.map(h => h.className).filter(Boolean))];
+      const uniqueSubjects = [...new Set(appState.history.map(h => h.subject).filter(Boolean))];
+
+      clsSel.innerHTML = '<option value="">Semua Kelas</option>' + uniqueClasses.map(c => `<option value="${escapeHtml(c)}">Kelas ${escapeHtml(c)}</option>`).join('');
+      subjSel.innerHTML = '<option value="">Semua Mapel</option>' + uniqueSubjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+
+      clsSel.value = curCls;
+      subjSel.value = curSubj;
+    }
+
+    function renderHistoryTable() {
+      const tbody = document.getElementById('historyTableBody');
+      const filterCls = (document.getElementById('filterLogClass') || {}).value || '';
+      const filterSubj = (document.getElementById('filterLogSubject') || {}).value || '';
+
+      const filtered = appState.history
+        .map((h, origIdx) => ({ ...h, origIdx }))
+        .filter(h => (!filterCls || h.className === filterCls) && (!filterSubj || h.subject === filterSubj));
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400 italic">Belum ada riwayat siswa yang cocok dengan filter di perangkat ini.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(h => `
+        <tr>
+          <td class="px-3 py-2.5 font-bold text-slate-900">${escapeHtml(h.name)}</td>
+          <td class="px-3 py-2.5">${escapeHtml(h.className)}</td>
+          <td class="px-3 py-2.5">${escapeHtml(h.subject)}</td>
+          <td class="px-3 py-2.5 font-bold text-royal">${escapeHtml(h.score)} <span class="text-[10px] font-normal text-slate-500">(${escapeHtml(h.status)})</span></td>
+          <td class="px-3 py-2.5 font-bold ${h.violations > 0 ? 'text-red-600' : 'text-emerald-600'}">${h.violations}x</td>
+          <td class="px-3 py-2.5 font-mono text-[11px] text-slate-500">${escapeHtml(h.timestamp)}</td>
+          <td class="px-3 py-2.5 text-center">
+            <button onclick="deleteHistoryRow(${h.origIdx})" class="text-red-600 hover:text-red-800 font-bold text-xs" title="Hapus baris">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function deleteHistoryRow(origIdx) {
+      appState.history.splice(origIdx, 1);
+      saveState();
+      populateLogFilters();
+      renderHistoryTable();
+      showToast('Baris riwayat dihapus.', 'info');
+    }
+
+    function exportHistoryCsv() {
+      if (appState.history.length === 0) {
+        showToast('Belum ada data riwayat untuk diekspor.', 'warning');
+        return;
+      }
+      const headers = ['Nama Siswa', 'Kelas', 'Absen/NISN', 'Mata Pelajaran', 'Nilai', 'Status', 'Pelanggaran', 'Waktu Selesai'];
+      const rows = appState.history.map(h => [
+        h.name, h.className, h.nisn || '-', h.subject, h.score, h.status, h.violations, h.timestamp
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Rekap-Nilai-Kelas6-${Date.now()}.csv`;
+      link.click();
+      showToast('File CSV rekap nilai berhasil diunduh.', 'success');
+    }
+
+    async function clearHistoryLogs() {
+      const ok = await showDialog({
+        title: 'Hapus Semua Riwayat?',
+        message: 'Semua catatan nilai dan pelanggaran di perangkat ini akan dihapus.',
+        icon: 'fa-trash',
+        showCancel: true,
+        okText: 'Hapus Semua'
+      });
+      if (!ok) return;
+      appState.history = [];
+      saveState();
+      renderHistoryTable();
+      showToast('Riwayat ujian telah dibersihkan.', 'info');
+    }
+
+    function exportSettingsJson() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Backup-Exambro-Unhas1-${Date.now()}.json`;
+      link.click();
+      showToast('Pengaturan aplikasi berhasil diekspor (.json).', 'success');
+    }
+
+    function importSettingsJson(input) {
+      if (!input.files || !input.files[0]) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.settings || !Array.isArray(parsed.exams)) {
+            throw new Error('Format tidak valid');
+          }
+          appState = parsed;
+          saveState();
+          populateTeacherForms();
+          renderHomeUI();
+          showToast('Pengaturan berhasil diimpor!', 'success');
+        } catch (err) {
+          showToast('File JSON tidak valid.', 'error');
+        }
+      };
+      reader.readAsText(input.files[0]);
+      input.value = '';
+    }
+
+    async function resetAllSettings() {
+      const ok = await showDialog({
+        title: 'Reset ke Pengaturan Awal?',
+        message: 'Semua perubahan soal, pengaturan sekolah, dan riwayat akan dikembalikan ke bawaan awal.',
+        icon: 'fa-rotate-left',
+        showCancel: true,
+        okText: 'Ya, Reset'
+      });
+      if (!ok) return;
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      selectedExam = null;
+      saveState();
+      populateTeacherForms();
+      renderHomeUI();
+      showToast('Aplikasi berhasil direset ke pengaturan awal.', 'success');
+    }
+
+    // Boot App
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
